@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build && node scripts/prerender.mjs",
     "preview": "vite preview",
-    "verify:prerender": "npm run build && node scripts/verify-prerender.mjs"
+    "verify:prerender": "npm run build && node scripts/verify-prerender.mjs",
+    "check:launch": "node scripts/check-launch.mjs"
   },
   "dependencies": {
     "animejs": "^4.5.0",

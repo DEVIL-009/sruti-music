@@ -10,6 +10,16 @@ function escapeAttribute(value: string): string {
     .replace(/>/g, '&gt;');
 }
 
+function serializeJsonLd(value: Record<string, unknown>): string {
+  return JSON.stringify(value).replace(/[<>&\u2028\u2029]/g, (character) => ({
+    '<': '\\u003c',
+    '>': '\\u003e',
+    '&': '\\u0026',
+    '\u2028': '\\u2028',
+    '\u2029': '\\u2029',
+  })[character] ?? character);
+}
+
 export function getCanonicalUrl(path: string, enabled = true): string | null {
   if (!enabled || !site.url.trim()) return null;
   try {
@@ -41,6 +51,10 @@ export function renderPageHead(page: PageSeo): string {
     tags.push(`<meta name="twitter:url" content="${escapeAttribute(canonical)}" />`);
   }
   if (page.noindex) tags.push('<meta name="robots" content="noindex,follow" />');
+  for (const jsonLd of page.jsonLd ?? []) {
+    const serialized = serializeJsonLd(jsonLd);
+    tags.push(`<script type="application/ld+json" data-page-jsonld>${serialized}</script>`);
+  }
 
   return tags.join('\n    ');
 }
@@ -74,6 +88,15 @@ export function PageMeta({ page }: { page: PageSeo }) {
 
     if (page.noindex) setMeta('meta[name="robots"]', 'name', 'robots', 'noindex,follow');
     else removeMeta('meta[name="robots"]');
+
+    document.querySelectorAll('script[data-page-jsonld]').forEach((script) => script.remove());
+    for (const jsonLd of page.jsonLd ?? []) {
+      const script = document.createElement('script');
+      script.type = 'application/ld+json';
+      script.dataset.pageJsonld = 'true';
+      script.textContent = serializeJsonLd(jsonLd);
+      document.head.append(script);
+    }
 
     const canonicalUrl = getCanonicalUrl(page.path, page.canonical !== false);
     let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');

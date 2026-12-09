@@ -22,6 +22,8 @@ export const appScreens = {
   search: {
     src: '/assets/screens/search.webp',
     alt: 'Sruti app Search screen',
+    width: 768,
+    height: 1706,
   },
   spotifyImport: {
     src: '/assets/screens/spotify-import.webp',

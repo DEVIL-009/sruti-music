@@ -22,7 +22,7 @@ const vite = await createServer({
 try {
   const [
     { default: App },
-    { pageSeo, prerenderRoutes },
+    { prerenderRoutes, pageSeo },
     { renderPageHead },
     { site },
     { StaticRouter },
@@ -54,10 +54,9 @@ try {
   }
 
   for (const route of prerenderRoutes) {
-    const metadata = pageSeo[route.seo];
     const file = resolve(outputDirectory, route.output);
     await mkdir(dirname(file), { recursive: true });
-    await writeFile(file, renderRoute(route.path, metadata));
+    await writeFile(file, renderRoute(route.path, route.seo));
     console.info(`[prerender] ${route.path} -> dist/${route.output}`);
   }
 

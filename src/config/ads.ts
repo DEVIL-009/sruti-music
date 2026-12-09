@@ -23,12 +23,16 @@ export const adPlacementAllowList: Record<string, readonly AdPlacement[]> = {
   '/features': ['sidebar', 'inContent'],
   '/faq': ['sidebar', 'inContent'],
   '/changelog': ['sidebar', 'footerTop'],
+  '/blog': ['sidebar', 'inContent'],
+  '/blog/:slug': ['sidebar', 'inContent'],
   '/download': [],
   '/download/start': [],
 };
 
 export function isAdPlacementAllowed(pathname: string, placement: AdPlacement): boolean {
   const normalizedPath = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
-  const allowedPlacements = adPlacementAllowList[normalizedPath] ?? [];
+  const allowedPlacements = normalizedPath.startsWith('/blog/')
+    ? adPlacementAllowList['/blog/:slug']
+    : adPlacementAllowList[normalizedPath] ?? [];
   return allowedPlacements.includes(placement) && allowedPlacements.length <= maxAdSlotsPerPage;
 }

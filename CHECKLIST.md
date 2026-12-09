@@ -24,17 +24,30 @@
 
 ## Privacy and Legal
 
-- [ ] Obtain legal review of the Privacy Policy and Terms.
-- [ ] Document the exact hosting, analytics and advertising vendors used in production.
-- [ ] Publish the real privacy and consent contact methods.
-- [ ] Review consent requirements for all target regions.
-- [ ] Verify ad personalization opt-out and consent-change instructions.
+- [ ] Supply the real `site.ownerName` and `site.ownerContactEmail` values in `src/config/site.ts`.
+- [ ] Supply `site.ownerRegion` only if verified and needed for the governing-law statement.
+- [ ] Set `site.supportEmail` to the real monitored support address.
+- [ ] Set `site.authorName` to the verified byline used for blog articles.
+- [ ] Review the Privacy Policy and Terms against the deployed hosting, consent and advertising setup; do not describe unconfigured vendors or practices.
+- [ ] Verify the Render log retention terms and applicable privacy rights/contact process.
+- [ ] Review consent requirements and advertising personalization controls for the regions served.
+- [ ] Set `site.legalReviewed = true` only after the owner has completed legal and factual review.
+- [ ] Run `npm run check:launch` and resolve each missing production value it reports.
 
 ## SEO and Launch
 
 - [x] Generate and verify canonical URLs for the configured Render site URL.
 - [x] Run `npm run verify:prerender` and confirm each generated route passes.
+- [ ] Proofread and fact-check every blog article against the real Sruti app.
+- [ ] Set `site.authorName` to the verified byline used for blog articles.
 - [ ] Verify direct loads of `/features`, `/download`, `/faq` and `/download/start`.
 - [ ] Submit the production sitemap to search engines.
 - [ ] Test rewarded ads and the 8-second download fallback on desktop and mobile.
 - [ ] Test ad blockers, rejected consent and GPT failures.
+
+## Performance and Accessibility
+
+- [x] Verify explicit image dimensions, lazy-loaded screenshots, and high-priority hero image.
+- [x] Verify skip navigation, mobile menu Escape behavior, FAQ keyboard interaction, and rewarded-modal focus behavior.
+- [x] Test consent gating and reserved ad dimensions with temporary fake configuration; remove fake values afterward.
+- [ ] Run mobile Lighthouse on `/`, `/features`, `/download`, `/blog`, and one article in a Chrome-enabled environment; resolve any category score below 90.

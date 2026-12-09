@@ -7,4 +7,6 @@
 /contact /contact/index.html 200
 /privacy /privacy/index.html 200
 /terms /terms/index.html 200
+/blog /blog/index.html 200
+/blog/* /404.html 404
 /* /index.html 200

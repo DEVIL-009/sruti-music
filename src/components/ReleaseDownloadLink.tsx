@@ -26,17 +26,14 @@ export function ReleaseDownloadLink({
     requestDownload(safeDownloadUrl ?? undefined, event.currentTarget);
   }
 
-  if (!safeDownloadUrl) {
-    return (
-      <Link to="/download" className={className} onClick={onClick}>
-        {children}
-      </Link>
-    );
-  }
-
   return (
-    <a href={safeDownloadUrl} className={className} onClick={handleDownload}>
+    <Link
+      to="/download/start"
+      state={safeDownloadUrl ? { downloadUrl: safeDownloadUrl } : undefined}
+      className={className}
+      onClick={handleDownload}
+    >
       {children}
-    </a>
+    </Link>
   );
 }

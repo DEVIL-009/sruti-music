@@ -1,4 +1,4 @@
-import { Route, Routes, useLocation } from 'react-router-dom';
+import { Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { useEffect } from 'react';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
@@ -6,6 +6,7 @@ import { MotionEngine } from './components/MotionEngine';
 import { ConsentManager } from './components/ConsentManager';
 import { RewardedDownloadProvider } from './components/RewardedDownloadProvider';
 import { AdSlot } from './components/AdSlot';
+import { BlogArticlePage, BlogIndex } from './components/BlogPages';
 import {
   AboutPage,
   ChangelogPage,
@@ -28,6 +29,11 @@ function ScrollToTop() {
   return null;
 }
 
+function BlogArticleRoute() {
+  const { slug = '' } = useParams();
+  return <BlogArticlePage slug={slug} />;
+}
+
 export default function App() {
   const { pathname } = useLocation();
 
@@ -36,6 +42,7 @@ export default function App() {
       <ScrollToTop />
       <MotionEngine />
       <ConsentManager />
+      <a className="skip-link" href="#main-content">Skip to main content</a>
       <Header />
       <div className="route-transition" key={pathname}>
         <Routes>
@@ -49,6 +56,8 @@ export default function App() {
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />
           <Route path="/terms" element={<TermsPage />} />
+          <Route path="/blog" element={<BlogIndex />} />
+          <Route path="/blog/:slug" element={<BlogArticleRoute />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </div>

@@ -1,4 +1,5 @@
 import { site } from './site';
+import { blogArticles, type BlogArticle } from '../data/blog';
 
 export type PageSeo = {
   title: string;
@@ -7,6 +8,7 @@ export type PageSeo = {
   headingText: string;
   noindex?: boolean;
   canonical?: boolean;
+  jsonLd?: Record<string, unknown>[];
 };
 
 export const pageSeo = {
@@ -48,21 +50,29 @@ export const pageSeo = {
   },
   contact: {
     title: 'Contact & Support',
-    description: 'Get help with Sruti or send a support inquiry.',
+    description: site.supportEmail.trim() || site.ownerContactEmail.trim()
+      ? 'Contact Sruti support or prepare an email draft using the website contact form.'
+      : 'Visit the Sruti contact page to review available support contact options.',
     path: '/contact',
     headingText: 'Let’s talk music.',
   },
   privacy: {
     title: 'Privacy Policy',
-    description: 'Read the Sruti website privacy policy and review current data-practice notes.',
+    description: 'How the Sruti website handles hosting logs, contact drafts, consent storage, optional advertising, and third-party links.',
     path: '/privacy',
     headingText: 'Privacy, with clarity.',
   },
   terms: {
     title: 'Terms of Use',
-    description: 'Read the Sruti website terms of use.',
+    description: 'Terms for using this independent Sruti website, downloading the app from official releases, and following third-party links.',
     path: '/terms',
     headingText: 'Straightforward terms.',
+  },
+  blog: {
+    title: 'Sruti guides and articles',
+    description: 'Practical guides for Android music playback, Sruti, playlists and personal music libraries.',
+    path: '/blog',
+    headingText: 'Guides for your music and Android.',
   },
   downloadStart: {
     title: 'Your download is starting',
@@ -81,15 +91,71 @@ export const pageSeo = {
   },
 } satisfies Record<string, PageSeo>;
 
+export function getBlogArticleSeo(article: BlogArticle): PageSeo {
+  const path = `/blog/${article.slug}`;
+  let baseUrl: URL | null = null;
+  try {
+    const parsedUrl = new URL(site.url);
+    if (parsedUrl.protocol === 'https:' || parsedUrl.protocol === 'http:') baseUrl = parsedUrl;
+  } catch {
+    baseUrl = null;
+  }
+  const canonical = baseUrl ? new URL(path, baseUrl).toString() : undefined;
+  const breadcrumbItems = [
+    { name: 'Home', item: baseUrl ? new URL('/', baseUrl).toString() : '/' },
+    { name: 'Blog', item: baseUrl ? new URL('/blog', baseUrl).toString() : '/blog' },
+    { name: article.title, item: canonical ?? path },
+  ];
+
+  return {
+    title: article.title,
+    description: article.description,
+    path,
+    headingText: article.title,
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Article',
+        headline: article.title,
+        description: article.description,
+        datePublished: article.published,
+        dateModified: article.updated,
+        author: {
+          '@type': 'Organization',
+          name: site.authorName || 'Sruti team',
+        },
+        mainEntityOfPage: canonical,
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: breadcrumbItems.map((item, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          name: item.name,
+          item: item.item,
+        })),
+      },
+    ],
+  };
+}
+
 export const prerenderRoutes = [
-  { path: '/', output: 'index.html', seo: 'home', sitemap: true },
-  { path: '/features', output: 'features/index.html', seo: 'features', sitemap: true },
-  { path: '/download', output: 'download/index.html', seo: 'download', sitemap: true },
-  { path: '/changelog', output: 'changelog/index.html', seo: 'changelog', sitemap: true },
-  { path: '/faq', output: 'faq/index.html', seo: 'faq', sitemap: true },
-  { path: '/about', output: 'about/index.html', seo: 'about', sitemap: true },
-  { path: '/contact', output: 'contact/index.html', seo: 'contact', sitemap: true },
-  { path: '/privacy', output: 'privacy/index.html', seo: 'privacy', sitemap: true },
-  { path: '/terms', output: 'terms/index.html', seo: 'terms', sitemap: true },
-  { path: '/download/start', output: 'download/start/index.html', seo: 'downloadStart', sitemap: false },
+  { path: '/', output: 'index.html', seo: pageSeo.home, sitemap: true },
+  { path: '/features', output: 'features/index.html', seo: pageSeo.features, sitemap: true },
+  { path: '/download', output: 'download/index.html', seo: pageSeo.download, sitemap: true },
+  { path: '/changelog', output: 'changelog/index.html', seo: pageSeo.changelog, sitemap: true },
+  { path: '/faq', output: 'faq/index.html', seo: pageSeo.faq, sitemap: true },
+  { path: '/about', output: 'about/index.html', seo: pageSeo.about, sitemap: true },
+  { path: '/contact', output: 'contact/index.html', seo: pageSeo.contact, sitemap: true },
+  { path: '/privacy', output: 'privacy/index.html', seo: pageSeo.privacy, sitemap: true },
+  { path: '/terms', output: 'terms/index.html', seo: pageSeo.terms, sitemap: true },
+  { path: '/download/start', output: 'download/start/index.html', seo: pageSeo.downloadStart, sitemap: false },
+  { path: '/blog', output: 'blog/index.html', seo: pageSeo.blog, sitemap: true },
+  ...blogArticles.map((article) => ({
+    path: `/blog/${article.slug}`,
+    output: `blog/${article.slug}/index.html`,
+    seo: getBlogArticleSeo(article),
+    sitemap: true,
+  })),
 ] as const;

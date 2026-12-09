@@ -23,7 +23,11 @@ npm run preview
 
 The static production output is written to `dist/`. Vercel and Cloudflare Pages can use `npm run build` and `dist` as the output directory. Configure SPA rewrites to serve `index.html` for application routes if the platform does not provide this automatically.
 
-The production build also prerenders the public routes into route-specific HTML, including a real `404.html` and a noindex `/download/start` page. A post-build `react-dom/server` renderer was chosen over a router replacement or headless browser: it works with the existing React Router 7/Vite 6 setup and runs in Render's standard Node build environment without installing a browser. `npm run verify:prerender` rebuilds the site and checks each generated page for its expected heading, title, description, and absence of AdSense/GPT scripts.
+The production build also prerenders the public routes into route-specific HTML, including a real `404.html` and a noindex `/download/start` page. A post-build `react-dom/server` renderer was chosen over a router replacement or headless browser: it works with the existing React Router 7/Vite 6 setup and runs in Render's standard Node build environment without installing a browser. `npm run preview` maps direct app paths to their prerendered HTML so hydration can be checked locally. `npm run verify:prerender` checks headings, unique metadata, canonical and sitemap coverage, article JSON-LD, internal route links, image dimensions, download links, and the absence of placeholders or AdSense/GPT scripts.
+
+Blog articles are loaded from `src/content/blog/*.md` at build time using Vite's raw glob import. Add articles there using the required frontmatter contract; article route metadata, JSON-LD, and sitemap entries are generated from those files. The index and home strip handle an empty articles folder. Article bylines use `site.authorName` in `src/config/site.ts`; set it to the verified site author before publishing articles.
+
+Run `npm run check:launch` before production release to print the required configuration checklist. It exits non-zero while `site.url`, `site.ownerName`, `site.supportEmail`, `site.authorName`, `site.legalReviewed`, or `ads.publisherId` is missing or unset. The check is informational and is not part of the normal build; it does not enable ads.
 
 ## Visual assets
 
@@ -33,13 +37,13 @@ The current premium display-font stack is prepared for Deltha, but no font file 
 
 ## Configuration
 
-- `src/config/site.ts`: site URL, support email and social links.
+- `src/config/site.ts`: site URL, owner name, owner contact email, optional owner region, author name, support email, legal-review status and social links. Owner and contact values should remain empty until confirmed.
 - `src/config/release.ts`: verified current APK metadata, direct download URL and older official releases. Refresh these values from GitHub Releases when a new release is published.
 - `src/config/ads.ts`: AdSense enabled state, publisher ID, `sidebar`/`inContent`/`footerTop` slot IDs, consent requirement, optional certified CMP URL, and the central route placement allow-list. Ads and third-party ad scripts remain disabled by default.
 - `src/data/changelog.ts`: release notes copied from the official GitHub release pages.
 - `src/animations/`: lifecycle-scoped Anime.js hero choreography, directional scroll reveals, scroll-linked parallax, ambient orbital motion and click feedback. Offscreen loops pause automatically, and the motion scope responds to viewport and reduced-motion preferences.
 
-Release source of truth: [official Sruti app releases](https://github.com/Darknight4433/Sruti_app/releases). The website uses the configured release URL directly and does not depend on the GitHub API at runtime. No support email, site domain or advertising IDs have been invented. The Privacy Policy and Terms are drafts with owner-review notices; review and update them against actual deployment practices before launch.
+Release source of truth: [official Sruti app releases](https://github.com/Darknight4433/Sruti_app/releases). The website uses the configured release URL directly and does not depend on the GitHub API at runtime. No owner identity, support email, region or advertising IDs have been invented. The Privacy Policy and Terms explain the website’s current hosting, mail-draft and consent behavior, and conditionally describe ad technologies only if enabled. An owner-review notice remains visible until `site.legalReviewed` is set to `true` after review.
 
 ## Rewarded Ad Setup
 
@@ -74,7 +78,7 @@ This website repository does not include the Android app source or a separate im
 
 - **Build command:** `npm run build`
 - **Publish directory:** `dist`
-- **Rewrite rules:** Render manages rewrite rules in the Static Site dashboard; it does not read `public/_redirects`. Add exact-route rewrites from each non-root app path to its prerendered `/<route>/index.html` (for example, `/features` → `/features/index.html` and `/download/start` → `/download/start/index.html`), then add the catch-all `/*` → `/index.html` SPA fallback last. Set each action to **Rewrite**. Render serves an existing resource before evaluating rewrite rules, so prerendered route files take precedence. Keep `public/_redirects` for static hosts that support that file.
+- **Rewrite rules:** Render manages rewrite rules in the Static Site dashboard; it does not read `public/_redirects`. Add exact-route rewrites from each non-root app path to its prerendered `/<route>/index.html` (for example, `/features` → `/features/index.html` and `/download/start` → `/download/start/index.html`), then add `/blog/*` → `/404.html` before the catch-all, followed by `/*` → `/index.html` as the SPA fallback. Set each action to **Rewrite**. Render serves an existing resource before evaluating rewrite rules, so prerendered route files take precedence and unknown blog slugs receive the prerendered 404 page. Keep `public/_redirects` for static hosts that support that file.
 
 The known application routes have prerendered `index.html` files under their route directories. Exact-route rules ensure direct loads such as `/features`, `/download`, and `/faq` serve their page HTML rather than the homepage; the fallback handles unknown client-side routes. Confirm the deployed routes load correctly after configuring these rules.
 

@@ -119,7 +119,7 @@ export const faqGroups = [
       {
         question: 'What information does Sruti collect?',
         answer:
-          'The website’s data practices are being finalized. Please read the Privacy Policy for the current review notes and contact the site owner with privacy questions.',
+          'Read the Privacy Policy for details about hosting logs, browser-stored consent choices, optional advertising when enabled, and third-party links. It does not describe the Android app’s data practices.',
       },
       {
         question: 'Does Sruti require an account?',
@@ -129,7 +129,7 @@ export const faqGroups = [
       {
         question: 'How can I contact support about privacy?',
         answer:
-          'Use the Contact page. A support address will be available there once it has been configured by the site owner.',
+          'Use the Contact page to see the support options currently available. It displays a support email only when one has been configured.',
       },
     ],
   },

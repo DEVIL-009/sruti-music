@@ -20,6 +20,7 @@ export function HeroComposition() {
         className="hc-core app-screen-visual--hero"
         caption="Now Playing · Sruti for Android"
         loading="eager"
+        fetchPriority="high"
       />
     </div>
   );

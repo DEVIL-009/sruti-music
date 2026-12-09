@@ -1,15 +1,12 @@
 import { ArrowUpRight } from 'lucide-react';
-import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Brand } from './Brand';
 import { site } from '../config/site';
+import { ads } from '../config/ads';
 
 export function Footer() {
-  const [currentYear, setCurrentYear] = useState<number | null>(null);
-
-  useEffect(() => {
-    setCurrentYear(new Date().getFullYear());
-  }, []);
+  const ownerName = site.ownerName.trim();
+  const currentYear = new Date().getFullYear();
 
   return (
     <footer className="site-footer" data-reveal>
@@ -26,6 +23,7 @@ export function Footer() {
             <Link to="/features">Features</Link>
             <Link to="/download">Download</Link>
             <Link to="/changelog">What’s new</Link>
+            <Link to="/blog">Blog</Link>
             <Link to="/about">About Sruti</Link>
           </div>
           <div className="footer-column">
@@ -34,23 +32,25 @@ export function Footer() {
             <Link to="/contact">Contact</Link>
             <Link to="/privacy">Privacy policy</Link>
             <Link to="/terms">Terms of use</Link>
-            <button
-              type="button"
-              className="footer-choice"
-              onClick={() => window.dispatchEvent(new Event('sruti-open-consent'))}
-            >
-              Privacy choices
-            </button>
+            {ads.consentRequired && (ads.enabled || ads.rewardedAds.enabled) && (
+              <button
+                type="button"
+                className="footer-choice"
+                onClick={() => window.dispatchEvent(new Event('sruti-open-consent'))}
+              >
+                Privacy choices
+              </button>
+            )}
           </div>
         </div>
         <div className="footer-bottom">
-          <span>© {currentYear ? `${currentYear} ` : ''}Sruti. All rights reserved.</span>
+          <span>© {currentYear} {ownerName ? `${ownerName}. All rights reserved.` : 'Sruti'}</span>
           <a href="#top" className="back-top">
             Back to top <ArrowUpRight size={14} />
           </a>
         </div>
-        {!site.url && (
-          <p className="footer-note">Official site URL and contact details are being configured.</p>
+        {ads.enabled && (
+          <p className="footer-note">This website may display advertising. The Sruti app does not contain ads.</p>
         )}
       </div>
     </footer>

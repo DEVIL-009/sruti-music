@@ -70,7 +70,10 @@ export function RewardedDownloadProvider({ children }: { children: ReactNode }) 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
         event.preventDefault();
-        goToCountdown();
+        setModalOpen(false);
+        window.requestAnimationFrame(() => {
+          if (triggerRef.current?.isConnected) triggerRef.current.focus();
+        });
         return;
       }
       if (event.key !== 'Tab' || !dialog) return;
@@ -96,7 +99,7 @@ export function RewardedDownloadProvider({ children }: { children: ReactNode }) 
   const requestDownload = useCallback((url?: string, trigger?: HTMLElement | null) => {
     const officialUrl = getOfficialReleaseDownloadUrl(url ?? downloadUrl ?? '');
     if (!officialUrl) {
-      navigate('/download');
+      navigate('/download/start');
       return;
     }
     pendingUrlRef.current = officialUrl;

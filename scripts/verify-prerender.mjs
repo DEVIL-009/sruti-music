@@ -48,28 +48,45 @@ try {
     { default: App },
     { MemoryRouter },
     { site },
+    { blogArticles },
+    { downloadUrl },
   ] = await Promise.all([
     vite.ssrLoadModule('/src/config/seo.ts'),
     vite.ssrLoadModule('/src/App.tsx'),
     vite.ssrLoadModule('/scripts/router-ssr.ts'),
     vite.ssrLoadModule('/src/config/site.ts'),
+    vite.ssrLoadModule('/src/data/blog.ts'),
+    vite.ssrLoadModule('/src/config/release.ts'),
   ]);
   const files = [
     ...prerenderRoutes.map((route) => ({
       route: route.path,
       file: route.output,
       path: route.path,
-      heading: pageSeo[route.seo].headingText,
+      heading: route.seo.headingText,
+      seo: route.seo,
     })),
     {
       route: '404',
       file: '404.html',
       path: '/__prerender_not_found__',
       heading: pageSeo.notFound.headingText,
+      seo: pageSeo.notFound,
     },
   ];
 
+  console.info(`[prerender] Found ${blogArticles.length} blog article(s).`);
+  if (blogArticles.length < 8) {
+    console.warn(`[prerender] Expected at least 8 blog articles; found ${blogArticles.length}.`);
+  }
+
   const scriptPattern = /<script\b[^>]*(?:adsbygoogle|googlesyndication|securepubads|gpt\.js)[^>]*>/i;
+  const apkHrefPattern = /<a\b[^>]*\bhref=["']([^"']+\.apk(?:[?#][^"']*)?)["'][^>]*>/gi;
+  const legalTrustRoutes = new Set(['/privacy', '/terms', '/about', '/contact']);
+  const placeholderPattern = /\b(?:TODO|undefined|being configured)\b|\{\{/i;
+  const builtRoutes = new Set(prerenderRoutes.map((route) => route.path));
+  const observedTitles = new Set();
+  const observedDescriptions = new Set();
 
   for (const entry of files) {
     const file = resolve(outputDirectory, entry.file);
@@ -101,10 +118,84 @@ try {
     }
     if (!title) failures.push('title tag missing');
     if (!description?.[1]) failures.push('meta description missing');
+    const canonicalCount = [...html.matchAll(/<link\b[^>]*\brel=["']canonical["'][^>]*>/gi)].length;
+    if (canonicalCount !== (entry.route === '404' ? 0 : 1)) {
+      failures.push(`expected ${entry.route === '404' ? 0 : 1} canonical tag, found ${canonicalCount}`);
+    }
+    const h1Count = [...html.matchAll(/<h1\b/gi)].length;
+    if (h1Count !== 1) failures.push(`expected exactly one H1, found ${h1Count}`);
+    if (title && observedTitles.has(normalizeText(title))) failures.push(`duplicate title "${title}"`);
+    if (description?.[1] && observedDescriptions.has(normalizeText(description[1]))) {
+      failures.push('duplicate meta description');
+    }
+    if (title) observedTitles.add(normalizeText(title));
+    if (description?.[1]) observedDescriptions.add(normalizeText(description[1]));
+    const imageTags = [...html.matchAll(/<img\b[^>]*>/gi)].map((match) => match[0]);
+    for (const image of imageTags) {
+      if (!/\balt=["'][^"']*["']/i.test(image)) {
+        failures.push(`image is missing an alt attribute: ${image.match(/\bsrc=["']([^"']+)/i)?.[1] ?? image}`);
+      }
+      if (!/\bwidth=["']\d+["']/i.test(image) || !/\bheight=["']\d+["']/i.test(image)) {
+        failures.push(`image is missing explicit dimensions: ${image.match(/\bsrc=["']([^"']+)/i)?.[1] ?? image}`);
+      }
+      const imageSource = image.match(/\bsrc=["']([^"']+)/i)?.[1] ?? '';
+      if (imageSource.startsWith('/assets/screens/') && !imageSource.endsWith('/now-playing.webp')
+        && !/\bloading=["']lazy["']/i.test(image)) {
+        failures.push(`below-fold screenshot is not lazy-loaded: ${imageSource}`);
+      }
+    }
+    const internalHrefs = [...html.matchAll(/\bhref=["']([^"']+)["']/gi)].map((match) => match[1]);
+    for (const href of internalHrefs) {
+      let linkedUrl;
+      try {
+        linkedUrl = new URL(href, site.url);
+      } catch {
+        continue;
+      }
+      if (linkedUrl.origin !== new URL(site.url).origin) continue;
+      const linkedPath = linkedUrl.pathname.length > 1
+        ? linkedUrl.pathname.replace(/\/+$/, '')
+        : linkedUrl.pathname;
+      if (linkedPath.startsWith('/assets/') || linkedPath.startsWith('/favicon')) continue;
+      if (!builtRoutes.has(linkedPath)) failures.push(`internal link targets an unknown route: ${href}`);
+    }
+    if (entry.route === '/') {
+      const heroImage = imageTags.find((image) => image.includes('/assets/screens/now-playing.webp'));
+      if (heroImage && !/\bfetchpriority=["']high["']/i.test(heroImage)) {
+        failures.push('hero image is missing high fetch priority');
+      }
+      if (heroImage && !/\bloading=["']eager["']/i.test(heroImage)) {
+        failures.push('hero image is not eagerly loaded');
+      }
+    }
     if (scriptPattern.test(html)) failures.push('AdSense or GPT script tag found');
+    if (legalTrustRoutes.has(entry.route) && placeholderPattern.test(html)) {
+      failures.push('raw placeholder token found');
+    }
+    const apkLinks = [...html.matchAll(apkHrefPattern)].map((match) => match[1]);
+    if (entry.route === '/download/start') {
+      if (downloadUrl && !apkLinks.includes(downloadUrl)) {
+        failures.push('download-start manual APK link is missing');
+      }
+    } else if (apkLinks.length) {
+      failures.push(`direct APK href appears outside /download/start: ${apkLinks.join(', ')}`);
+    }
     if (rootContent !== initialClientMarkup) failures.push('initial client markup differs from prerendered HTML');
     if (entry.route === '/download/start' && !/name=["']robots["'] content=["']noindex,follow["']/.test(html)) {
       failures.push('download-start page is missing noindex');
+    }
+    if (entry.route.startsWith('/blog/') && entry.route !== '/blog') {
+      const jsonLdScripts = [...html.matchAll(/<script type="application\/ld\+json" data-page-jsonld>([\s\S]*?)<\/script>/g)];
+      const jsonLdTypes = jsonLdScripts.map((match) => {
+        try {
+          return JSON.parse(match[1])['@type'];
+        } catch {
+          return null;
+        }
+      });
+      if (!jsonLdTypes.includes('Article') || !jsonLdTypes.includes('BreadcrumbList')) {
+        failures.push('article or breadcrumb JSON-LD is missing or invalid');
+      }
     }
     if (rendererWarnings.some((warning) => !warning.startsWith(
       'Warning: useLayoutEffect does nothing on the server',
@@ -116,7 +207,7 @@ try {
       console.error(`FAIL ${entry.route}: ${failures.join('; ')}`);
       process.exitCode = 1;
     } else {
-      console.info(`PASS ${entry.route}: heading, title, description, initial markup parity; no AdSense/GPT script`);
+      console.info(`PASS ${entry.route}: heading, title, description${entry.route.startsWith('/blog/') && entry.route !== '/blog' ? ', Article/BreadcrumbList JSON-LD' : ''}, initial markup parity; no AdSense/GPT script`);
     }
   }
 
@@ -147,8 +238,8 @@ try {
     const html = await readFile(resolve(outputDirectory, route.output), 'utf8');
     const canonical = html.match(/<link\b(?=[^>]*\brel=["']canonical["'])(?=[^>]*\bhref=["']([^"']+)["'])[^>]*>/i)?.[1];
     const expectedCanonical = new URL(route.path, site.url).toString();
-    const expectedTitle = normalizeText(`${pageSeo[route.seo].title} — ${site.name}`);
-    const expectedDescription = normalizeText(pageSeo[route.seo].description);
+    const expectedTitle = normalizeText(`${route.seo.title} — ${site.name}`);
+    const expectedDescription = normalizeText(route.seo.description);
     const metaContent = (pattern) => {
       const content = html.match(pattern)?.[1];
       return content ? normalizeText(content) : null;

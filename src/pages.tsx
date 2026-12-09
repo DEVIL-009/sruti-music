@@ -26,6 +26,7 @@ import { PageIntro } from './components/PageIntro';
 import { PageMeta } from './components/PageMeta';
 import { SectionHeading } from './components/SectionHeading';
 import { ContentLayout } from './components/ContentLayout';
+import { FromTheBlog } from './components/BlogPages';
 import { ReleaseDownloadLink } from './components/ReleaseDownloadLink';
 import { site } from './config/site';
 import { pageSeo } from './config/seo';
@@ -63,7 +64,7 @@ export function Home() {
   return (
     <>
       <PageMeta page={pageSeo.home} />
-      <main>
+      <main id="main-content">
         <section className="hero container">
           <div className="hero-atmosphere" aria-hidden="true" data-reveal data-motion-active>
             <span className="hero-light hero-light--one" />
@@ -234,6 +235,7 @@ export function Home() {
         </section>
 
         <CtaBand />
+        <FromTheBlog />
       </main>
     </>
   );
@@ -243,7 +245,7 @@ export function FeaturesPage() {
   return (
     <>
       <PageMeta page={pageSeo.features} />
-      <main>
+      <main id="main-content">
         <PageIntro eyebrow="The listening experience" title={<>Music that feels<br /><span>like yours.</span></>} description="A thoughtful music player for your personal library, playlists and everyday listening." />
         <ContentLayout>
           <section className="section-pad features-page-grid" data-reveal data-stagger>
@@ -297,7 +299,7 @@ export function DownloadStartPage() {
   return (
     <>
       <PageMeta page={pageSeo.downloadStart} />
-      <main className="download-start container">
+      <main id="main-content" className="download-start container">
         <span className="eyebrow">Official Android release</span>
         <h1 tabIndex={-1} data-download-start-heading>Your download is<br /><span>starting.</span></h1>
         {startUrl ? (
@@ -330,7 +332,7 @@ export function DownloadPage() {
   return (
     <>
       <PageMeta page={pageSeo.download} />
-      <main>
+      <main id="main-content">
         <PageIntro eyebrow="Official Android release" title={<>Your next listen<br /><span>starts here.</span></>} description="Get the latest available version of Sruti for Android. Downloads are published here only when an official release is ready." />
         <section className="container download-layout section-pad" data-reveal>
           <DownloadPanel />
@@ -387,7 +389,7 @@ export function ChangelogPage() {
   return (
     <>
       <PageMeta page={pageSeo.changelog} />
-      <main>
+      <main id="main-content">
         <PageIntro eyebrow="What's new" title={<>A listening experience,<br /><span>always evolving.</span></>} description="A clear record of what’s changed in each official Sruti release." />
         <ContentLayout>
           <section className="section-pad changelog-list">
@@ -427,7 +429,7 @@ export function FAQPage() {
   return (
     <>
       <PageMeta page={pageSeo.faq} />
-      <main>
+      <main id="main-content">
         <PageIntro eyebrow="Help center" title={<>A little help<br /><span>for the way you listen.</span></>} description="Answers to common questions about Sruti, installation and the listening experience." />
         <ContentLayout>
           <section className="faq-page section-pad">
@@ -456,10 +458,14 @@ export function FAQPage() {
 }
 
 export function AboutPage() {
+  const ownerName = site.ownerName.trim();
+  const ownerRegion = site.ownerRegion.trim();
+  const ownerEmail = (site.ownerContactEmail.trim() || site.supportEmail.trim());
+
   return (
     <>
       <PageMeta page={pageSeo.about} />
-      <main>
+      <main id="main-content">
         <PageIntro eyebrow="A note about Sruti" title={<>Your music.<br /><span>Your way.</span></>} description="A modern Android music player, made for a more personal listening experience." />
         <section className="container about-story section-pad">
           <div className="about-visual" data-reveal><AppShowcase /></div>
@@ -477,6 +483,25 @@ export function AboutPage() {
             </ReleaseDownloadLink>
           </div>
         </section>
+        <section className="container trust-section section-pad">
+          <div className="trust-section__copy">
+            <span className="eyebrow">About this website</span>
+            <h2>What this site is</h2>
+            <p>This is an independent website promoting and distributing the Sruti Android app through its official GitHub releases. This website may be supported by advertising when ads are enabled; the Sruti app has no in-app ads.</p>
+            <p className="legal-disclosure">This website may display advertising. The Sruti app does not contain ads.</p>
+          </div>
+          {(ownerName || ownerRegion || ownerEmail) && (
+            <div className="trust-section__owner">
+              <span className="eyebrow">Site information</span>
+              <h2>Who runs this site</h2>
+              <dl>
+                {ownerName && <><dt>Owner</dt><dd>{ownerName}</dd></>}
+                {ownerRegion && <><dt>Region</dt><dd>{ownerRegion}</dd></>}
+                {ownerEmail && <><dt>Contact</dt><dd><a href={`mailto:${encodeURIComponent(ownerEmail)}`}>{ownerEmail}</a></dd></>}
+              </dl>
+            </div>
+          )}
+        </section>
         <CtaBand />
       </main>
     </>
@@ -485,13 +510,13 @@ export function AboutPage() {
 
 export function ContactPage() {
   const [validationMessage, setValidationMessage] = useState('');
-  const email = site.supportEmail.trim();
+  const email = site.supportEmail.trim() || site.ownerContactEmail.trim();
   const emailConfigured = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!emailConfigured) {
-      setValidationMessage('Support email is not configured yet. Please check back later.');
+      setValidationMessage('A support email address is unavailable. Please try again later.');
       return;
     }
 
@@ -509,17 +534,35 @@ export function ContactPage() {
   return (
     <>
       <PageMeta page={pageSeo.contact} />
-      <main>
-        <PageIntro eyebrow="We’re here to help" title={<>Let’s talk<br /><span>music.</span></>} description="Questions, feedback or a little help getting started? Send a note to Sruti support." />
+      <main id="main-content">
+        <PageIntro
+          eyebrow="We’re here to help"
+          title={<>Let’s talk<br /><span>music.</span></>}
+          description={emailConfigured
+            ? 'Questions, feedback or a little help getting started? Send a note to Sruti support.'
+            : 'Questions, feedback or a little help getting started? Review the contact options below.'}
+        />
         <section className="container contact-layout section-pad">
           <aside className="contact-card" data-reveal>
             <span className="contact-icon"><Mail size={21} /></span>
             <h2>Contact support</h2>
-            <p>For help with the app, installation or privacy questions, use the contact form.</p>
-            {emailConfigured ? <a href={`mailto:${email}`} className="text-link">{email} <ArrowUpRight size={15} /></a> : <p className="config-note">Support email is not configured yet.</p>}
-            <div className="contact-hours"><span className="status-dot" /> Typically responds by email</div>
+            <p>{emailConfigured
+              ? 'For help with the app, installation or privacy questions, use the contact form.'
+              : 'A support email address is not currently available.'}</p>
+            {emailConfigured && (
+              <>
+                <a href={`mailto:${encodeURIComponent(email)}`} className="text-link">{email} <ArrowUpRight size={15} /></a>
+                <p className="contact-hours">For support inquiries, replies are sent by email.</p>
+              </>
+            )}
+            <Link to="/privacy" className="text-link">Read the privacy policy <ArrowRight size={16} /></Link>
           </aside>
           <form className="contact-form" data-reveal onSubmit={handleSubmit}>
+            {!emailConfigured && (
+              <p className="config-note" role="status">
+                A support address is not available, so this form cannot open an email draft.
+              </p>
+            )}
             <div className="form-row">
               <label>Name<input name="name" autoComplete="name" required maxLength={100} /></label>
               <label>Email<input name="email" type="email" autoComplete="email" required maxLength={254} /></label>
@@ -533,7 +576,6 @@ export function ContactPage() {
             <button type="submit" className="button button--primary" disabled={!emailConfigured}>
               Prepare email <ArrowRight size={16} />
             </button>
-            {!emailConfigured && <p className="config-note">The support destination will be available once configured.</p>}
             {validationMessage && <p role="status" className="form-status">{validationMessage}</p>}
           </form>
         </section>
@@ -543,28 +585,46 @@ export function ContactPage() {
 }
 
 export function PrivacyPage() {
+  const contactEmail = site.ownerContactEmail.trim() || site.supportEmail.trim();
+
   return (
     <>
       <PageMeta page={pageSeo.privacy} />
-      <main>
-        <PageIntro eyebrow="Legal" title={<>Privacy,<br /><span>with clarity.</span></>} description="How this website may handle information, and what still needs to be confirmed before launch." />
+      <main id="main-content">
+        <PageIntro eyebrow="Legal" title={<>Privacy,<br /><span>with clarity.</span></>} description="A plain-language explanation of this website’s hosting logs, browser consent choice, optional advertising, and contact form." />
         <article className="container legal-content section-pad" data-reveal>
-          <div className="legal-review"><Shield size={18} /><p><strong>Owner review required.</strong> This draft describes areas that must be verified against the deployed website. It is not legal advice or a legally reviewed policy.</p></div>
-          <p className="legal-updated">Last reviewed: not provided</p>
-          <h2>About this policy</h2>
-          <p>This policy concerns the Sruti official website. The data practices of the Android app must be documented separately based on the app’s actual behavior.</p>
-          <h2>Server logs</h2>
-          <p>The hosting provider may process technical request information such as IP address, request time, browser details and requested resources in server logs. The site owner must confirm the provider, data collected, retention period and applicable safeguards before publication.</p>
-          <h2>Cookies, analytics and advertising</h2>
-          <p>Advertising scripts are not loaded by default. Ad placements and the Google AdSense loader remain disabled until enabled and configured by the site owner. If advertising is enabled, consent choices will gate loading, and Google may process information or use cookies and similar technologies under its own policies. The owner must review consent requirements and disclosures for every deployment region before activation.</p>
-          <h2>Contact information</h2>
-          <p>If you contact support using the mailto form, the website prepares a draft in your email application; it does not transmit the message itself. Your email provider processes the message when you choose to send it. Configure and publish the official support contact before launch.</p>
-          <h2>Third-party services</h2>
-          <p>Links to third-party services may be provided for convenience. Their privacy practices are governed by their own notices. The site owner should list any services actually used in production.</p>
-          <h2>Retention and your choices</h2>
-          <p>Retention periods and procedures for privacy requests have not been supplied. The site owner must document these details and provide a monitored contact method before treating this policy as final.</p>
-          <h2>Changes and inquiries</h2>
-          <p>This policy should be updated when website practices change. For privacy inquiries, contact the site owner using the verified address published on the Contact page.</p>
+          {!site.legalReviewed && (
+            <div className="legal-review"><Shield size={18} /><p><strong>Owner review required.</strong> This policy must be checked against the owner’s actual deployment and applicable legal requirements before being treated as final.</p></div>
+          )}
+          <p className="legal-updated">Last updated: December 9, 2026</p>
+          <p className="legal-updated">Last reviewed: December 9, 2026</p>
+          <h2>Information handled by this website</h2>
+          <p>The website is hosted on Render. When a page is requested, Render may process technical information in its hosting logs, including your IP address, browser or device details, request time and requested page or resource. The website does not operate its own analytics service.</p>
+          <h2>Contact form</h2>
+          <p>The contact form builds a message in your device’s default email application. The website does not send the form contents to a server. Nothing is sent until you choose to send the draft; your email provider then handles it.</p>
+          <h2>Privacy choices and browser storage</h2>
+          <p>When the site’s lightweight consent banner is used, your accept or reject choice is stored in this browser’s local storage under a site-specific key. If a certified consent management platform is configured instead, it manages the choice through its consent interface. Use the “Privacy choices” control in the footer to revisit your choice.</p>
+          <h2>Advertising and third-party technologies</h2>
+          <p>Advertising is disabled in this site’s current configuration. If enabled, display advertising may be served through Google AdSense and rewarded advertising through Google Ad Manager. Google and other advertising vendors may use cookies or similar technologies to serve or measure ads, including ads based on prior visits to this or other sites. Where required, advertising and personalization depend on the applicable consent choice. The optional rewarded ad flow is not required to download the app; choosing not to watch it continues to the standard download flow.</p>
+          <p>Learn more in <a href="https://policies.google.com/technologies/partner-sites" rel="noreferrer">How Google uses information from sites or apps that use its services</a>. You can review or change Google ad personalization in <a href="https://adssettings.google.com/" rel="noreferrer">Google Ads Settings</a>. Additional opt-out information is available from <a href="https://www.aboutads.info/choices/" rel="noreferrer">aboutads.info</a> and <a href="https://www.youronlinechoices.eu/" rel="noreferrer">youronlinechoices.eu</a>. These third-party controls are subject to their own terms and availability.
+          </p>
+          <h2>Third-party downloads and links</h2>
+          <p>The Android APK download is provided by GitHub Releases. Following that link takes you to a third-party service, which processes information under its own privacy policy. Other links on this site may also take you to services outside our control.</p>
+          <h2>Children</h2>
+          <p>This website is not directed to children under 13, or under 16 where that is the applicable age under local law. The site does not knowingly seek personal information from children through its own forms.</p>
+          <h2>Retention and privacy rights</h2>
+          <p>Hosting log retention is managed by Render under its policies and settings; this website does not set a separate log-retention period. The website does not receive contact-form messages, so those drafts are not retained by the site. Where privacy law gives you rights to access, correct or request deletion of personal information, you may contact the site owner. Third-party providers handle data they receive under their own practices.</p>
+          {contactEmail ? (
+            <p>For privacy requests, contact <a href={`mailto:${encodeURIComponent(contactEmail)}`}>{contactEmail}</a>.</p>
+          ) : (
+            <p>For privacy requests, use the Contact page to check whether a contact address is available.</p>
+          )}
+          <h2>Updates to this policy</h2>
+          <p>Changes will be reflected on this page with an updated date. Check this page again if the website’s hosting, consent tools or advertising configuration changes.</p>
+          <aside className="app-privacy-note">
+            <h2>About the Sruti Android app</h2>
+            <p>This policy describes the website only. It does not describe the Android app’s data practices.</p>
+          </aside>
         </article>
       </main>
     </>
@@ -572,26 +632,34 @@ export function PrivacyPage() {
 }
 
 export function TermsPage() {
+  const contactEmail = site.ownerContactEmail.trim() || site.supportEmail.trim();
+  const ownerRegion = site.ownerRegion.trim();
+
   return (
     <>
       <PageMeta page={pageSeo.terms} />
-      <main>
+      <main id="main-content">
         <PageIntro eyebrow="Legal" title={<>Straightforward<br /><span>terms.</span></>} description="Guidance for using this website and accessing official Sruti releases." />
         <article className="container legal-content section-pad" data-reveal>
-          <div className="legal-review"><Shield size={18} /><p><strong>Owner review required.</strong> This informational draft is not legal advice and has not been legally reviewed.</p></div>
-          <p className="legal-updated">Effective date: not provided</p>
+          {!site.legalReviewed && (
+            <div className="legal-review"><Shield size={18} /><p><strong>Owner review required.</strong> These terms must be checked against the owner’s actual deployment and applicable legal requirements before being treated as final.</p></div>
+          )}
+          <p className="legal-updated">Last updated: December 9, 2026</p>
           <h2>Using this website</h2>
-          <p>Use this website lawfully and do not interfere with its operation or attempt unauthorized access to its systems. The site owner should confirm jurisdiction-specific terms before publication.</p>
+          <p>Use this website lawfully. Do not disrupt the website, attempt unauthorized access, or use its content in a way that violates applicable law.</p>
           <h2>Application downloads</h2>
-          <p>Download Sruti only from a source identified as official on this website. Release availability, compatibility and installation requirements may change. Review the information supplied with each release and Android’s prompts before installing.</p>
-          <h2>Intellectual property</h2>
-          <p>Sruti branding, website content and application materials may be protected by intellectual-property laws. No rights are granted except as expressly stated by the applicable owner or software license.</p>
+          <p>You choose whether to download and install the APK, and do so at your own risk. Use only the official <a href="https://github.com/Darknight4433/Sruti_app/releases" rel="noreferrer">Sruti GitHub Releases</a> and, when a checksum is published, compare it with the downloaded file before installing. Review Android’s warnings and the release’s compatibility information. Availability and compatibility may change.</p>
           <h2>Third-party services</h2>
-          <p>This website may link to services operated by others. Sruti does not control their content or availability, and their terms apply to your use of those services.</p>
+          <p>This website links to or discusses third-party services including GitHub, Spotify, JioSaavn and Jamendo. These services are operated independently; Sruti is not affiliated with or endorsed by them. Their services and terms are controlled by their respective providers. Spotify audio is not transferred by playlist import, and the website does not encourage unauthorized downloading.</p>
+          <h2>Intellectual property</h2>
+          <p>Website text, design and branding are protected by applicable intellectual-property laws. Sruti app use and distribution are also subject to the app’s applicable license and release terms. These terms do not grant rights to third-party names, marks or content.</p>
           <h2>Availability and limitations</h2>
-          <p>The website and application are provided subject to availability. To the extent permitted by applicable law, the site owner should define appropriate limitations and remedies in a legally reviewed final version of these terms.</p>
+          <p>The website and links may be unavailable, changed or discontinued. To the extent permitted by law, the website is provided as available without guarantees, and its operators are not liable for indirect or consequential loss arising from its use. Nothing in these terms limits rights or liability that cannot lawfully be limited.</p>
+          {ownerRegion && <><h2>Governing law</h2><p>These terms are governed by the laws applicable in {ownerRegion}, except where mandatory consumer-protection law provides otherwise.</p></>}
           <h2>Contact</h2>
-          <p>For questions about these terms, use the contact details published on the Contact page once verified by the site owner.</p>
+          {contactEmail
+            ? <p>For questions about these terms, contact <a href={`mailto:${encodeURIComponent(contactEmail)}`}>{contactEmail}</a>.</p>
+            : <p>For questions about these terms, visit the <Link to="/contact">Contact page</Link>.</p>}
         </article>
       </main>
     </>
@@ -602,7 +670,7 @@ export function NotFoundPage() {
   return (
     <>
       <PageMeta page={pageSeo.notFound} />
-      <main className="not-found container">
+      <main id="main-content" className="not-found container">
         <span className="eyebrow">404 · off the track</span>
         <h1>This page<br /><span>isn’t here.</span></h1>
         <p>Looks like this link took a detour. Let’s get you back to the music.</p>
