@@ -1,7 +1,7 @@
 export const site = {
   name: 'Sruti',
   tagline: 'Your music. Your rules.',
-  url: '',
+  url: 'https://sruti-music.onrender.com',
   supportEmail: '',
   defaultDescription:
     'Sruti is a free Android music player with no in-app ads or required subscription. Bring supported Spotify playlist information, discover music from supported sources and enjoy your personal music library.',

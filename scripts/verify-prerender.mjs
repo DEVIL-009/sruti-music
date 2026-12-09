@@ -47,10 +47,12 @@ try {
     { pageSeo, prerenderRoutes },
     { default: App },
     { MemoryRouter },
+    { site },
   ] = await Promise.all([
     vite.ssrLoadModule('/src/config/seo.ts'),
     vite.ssrLoadModule('/src/App.tsx'),
     vite.ssrLoadModule('/scripts/router-ssr.ts'),
+    vite.ssrLoadModule('/src/config/site.ts'),
   ]);
   const files = [
     ...prerenderRoutes.map((route) => ({
@@ -101,6 +103,9 @@ try {
     if (!description?.[1]) failures.push('meta description missing');
     if (scriptPattern.test(html)) failures.push('AdSense or GPT script tag found');
     if (rootContent !== initialClientMarkup) failures.push('initial client markup differs from prerendered HTML');
+    if (entry.route === '/download/start' && !/name=["']robots["'] content=["']noindex,follow["']/.test(html)) {
+      failures.push('download-start page is missing noindex');
+    }
     if (rendererWarnings.some((warning) => !warning.startsWith(
       'Warning: useLayoutEffect does nothing on the server',
     ))) {
@@ -113,6 +118,71 @@ try {
     } else {
       console.info(`PASS ${entry.route}: heading, title, description, initial markup parity; no AdSense/GPT script`);
     }
+  }
+
+  const expectedSitemapUrls = prerenderRoutes
+    .filter((route) => route.sitemap)
+    .map((route) => new URL(route.path, site.url).toString())
+    .sort();
+  const sitemap = await readFile(resolve(outputDirectory, 'sitemap.xml'), 'utf8');
+  const robots = await readFile(resolve(outputDirectory, 'robots.txt'), 'utf8');
+  const actualSitemapUrls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)]
+    .map((match) => match[1])
+    .sort();
+  const expectedSitemapDirective = `Sitemap: ${new URL('/sitemap.xml', site.url).toString()}`;
+  const sitemapExcludedPaths = ['/download/start', '/404'];
+  const metadataFailures = [];
+
+  if (JSON.stringify(actualSitemapUrls) !== JSON.stringify(expectedSitemapUrls)) {
+    metadataFailures.push('sitemap URLs do not match the public route list');
+  }
+  if (!robots.split(/\r?\n/).includes(expectedSitemapDirective)) {
+    metadataFailures.push('robots.txt is missing the configured sitemap URL');
+  }
+  if (sitemapExcludedPaths.some((path) => sitemap.includes(new URL(path, site.url).toString()))) {
+    metadataFailures.push('sitemap contains /download/start or /404');
+  }
+
+  for (const route of prerenderRoutes) {
+    const html = await readFile(resolve(outputDirectory, route.output), 'utf8');
+    const canonical = html.match(/<link\b(?=[^>]*\brel=["']canonical["'])(?=[^>]*\bhref=["']([^"']+)["'])[^>]*>/i)?.[1];
+    const expectedCanonical = new URL(route.path, site.url).toString();
+    const expectedTitle = normalizeText(`${pageSeo[route.seo].title} — ${site.name}`);
+    const expectedDescription = normalizeText(pageSeo[route.seo].description);
+    const metaContent = (pattern) => {
+      const content = html.match(pattern)?.[1];
+      return content ? normalizeText(content) : null;
+    };
+    if (canonical !== expectedCanonical) {
+      metadataFailures.push(`${route.path} canonical mismatch (expected ${expectedCanonical})`);
+    }
+    if (metaContent(/<meta property="og:title" content="([^"]+)"\s*\/?>/i) !== expectedTitle) {
+      metadataFailures.push(`${route.path} is missing its Open Graph title`);
+    }
+    if (metaContent(/<meta name="twitter:title" content="([^"]+)"\s*\/?>/i) !== expectedTitle) {
+      metadataFailures.push(`${route.path} is missing its Twitter title`);
+    }
+    if (metaContent(/<meta property="og:description" content="([^"]+)"\s*\/?>/i) !== expectedDescription) {
+      metadataFailures.push(`${route.path} is missing its Open Graph description`);
+    }
+    if (metaContent(/<meta name="twitter:description" content="([^"]+)"\s*\/?>/i) !== expectedDescription) {
+      metadataFailures.push(`${route.path} is missing its Twitter description`);
+    }
+  }
+
+  const notFoundHtml = await readFile(resolve(outputDirectory, '404.html'), 'utf8');
+  if (/rel=["']canonical["']/.test(notFoundHtml)) {
+    metadataFailures.push('404.html unexpectedly contains a canonical URL');
+  }
+  if (!/name=["']robots["'] content=["']noindex,follow["']/.test(notFoundHtml)) {
+    metadataFailures.push('404.html is missing noindex');
+  }
+
+  if (metadataFailures.length) {
+    console.error(`FAIL sitemap/canonical/robots: ${metadataFailures.join('; ')}`);
+    process.exitCode = 1;
+  } else {
+    console.info('PASS sitemap, canonical URLs, robots directive; /download/start and 404 excluded from sitemap');
   }
 } finally {
   await vite.close();

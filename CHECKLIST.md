@@ -4,7 +4,7 @@
 
 - [ ] Apply for a Google AdSense account and complete site, identity and policy review.
 - [ ] Buy and configure the production custom domain.
-- [ ] Set the real website URL in `src/config/site.ts`.
+- [x] Set the supplied Render site URL (`https://sruti-music.onrender.com`) in `src/config/site.ts`.
 - [ ] Set the published support email in `src/config/site.ts`.
 - [ ] Create approved AdSense display ad units and replace the placeholders in `src/config/ads.ts`.
 - [ ] Configure only the approved slot IDs for `sidebar`, `inContent` and `footerTop`; leave any unused slot empty.
@@ -32,8 +32,8 @@
 
 ## SEO and Launch
 
-- [ ] Replace the placeholder domain and verify canonical URLs.
-- [ ] Run `npm run verify:prerender` before deployment and confirm each route passes.
+- [x] Generate and verify canonical URLs for the configured Render site URL.
+- [x] Run `npm run verify:prerender` and confirm each generated route passes.
 - [ ] Verify direct loads of `/features`, `/download`, `/faq` and `/download/start`.
 - [ ] Submit the production sitemap to search engines.
 - [ ] Test rewarded ads and the 8-second download fallback on desktop and mobile.
