@@ -14,7 +14,8 @@
 - [ ] Confirm in-content and footer-top ads stay below content and are labeled “Advertisement”.
 - [ ] Confirm no display ads appear on home, download, download-start, contact, privacy, terms or 404 pages.
 - [ ] Verify slot collapse when AdSense reports an unfilled ad and ensure no placement sits directly next to an APK download link.
-- [ ] Add the exact AdSense-authorized seller line to `public/ads.txt`.
+- [x] Add the Google-authorized seller line derived from the configured publisher ID to `public/ads.txt`.
+- [ ] Deploy and confirm `https://sruti-music.onrender.com/ads.txt` is reachable; then ask AdSense to recheck it.
 - [ ] Create a rewarded ad unit in an Ad Manager account linked to AdSense.
 - [ ] Configure the rewarded ad unit as an out-of-page rewarded format.
 - [ ] Set `ads.rewardedAds.adUnitPath` to the real Ad Manager ad unit path.
@@ -36,8 +37,9 @@
 - [ ] Set `site.legalReviewed = true` only after the owner has completed legal and factual review.
 - [ ] Run `npm run check:launch` and resolve each missing production value it reports.
 - [ ] Create the EmailJS contact template using `from_name`, `reply_to`, `category`, `subject` and `message`; configure its verified destination and reply-to behavior.
-- [ ] Add the EmailJS template ID and browser public key to `src/config/emailjs.ts`, and restrict allowed origins in EmailJS settings. Never add a private key to the website.
-- [ ] Review EmailJS privacy and retention settings before enabling contact form submissions.
+- [x] Configure the EmailJS service ID, template ID and browser public key in `src/config/emailjs.ts`.
+- [ ] Verify the EmailJS template fields, recipient inbox, reply-to behavior and allowed origins in the EmailJS dashboard. Never add a private key to the website.
+- [ ] Review EmailJS privacy and retention settings for contact form submissions.
 
 ## SEO and Launch
 

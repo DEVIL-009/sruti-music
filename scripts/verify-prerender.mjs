@@ -87,6 +87,7 @@ try {
   const legalTrustRoutes = new Set(['/privacy', '/terms', '/about', '/contact']);
   const placeholderPattern = /\b(?:TODO|undefined|being configured)\b|\{\{/i;
   const builtRoutes = new Set(prerenderRoutes.map((route) => route.path));
+  const knownStaticPaths = new Set(['/ads.txt']);
   const observedTitles = new Set();
   const observedDescriptions = new Set();
 
@@ -158,7 +159,7 @@ try {
       const linkedPath = linkedUrl.pathname.length > 1
         ? linkedUrl.pathname.replace(/\/+$/, '')
         : linkedUrl.pathname;
-      if (linkedPath.startsWith('/assets/') || linkedPath.startsWith('/favicon')) continue;
+      if (linkedPath.startsWith('/assets/') || linkedPath.startsWith('/favicon') || knownStaticPaths.has(linkedPath)) continue;
       if (!builtRoutes.has(linkedPath)) failures.push(`internal link targets an unknown route: ${href}`);
     }
     if (entry.route === '/') {
@@ -185,6 +186,14 @@ try {
       failures.push('AdSense script found while verification is disabled or misconfigured');
     }
     if (gptScripts.length) failures.push('GPT script tag found');
+    if ((entry.route === '/contact' || entry.route === '/privacy')
+      && /email draft|message draft/i.test(html)) {
+      failures.push('outdated email-draft notice found');
+    }
+    if ((entry.route === '/contact' || entry.route === '/privacy')
+      && !/your name, email(?: address)?, category, subject and message/i.test(html)) {
+      failures.push('EmailJS disclosure is missing the submitted form fields');
+    }
     if (legalTrustRoutes.has(entry.route) && placeholderPattern.test(html)) {
       failures.push('raw placeholder token found');
     }
@@ -237,7 +246,7 @@ try {
     .map((match) => match[1]);
   const actualSitemapUrls = [];
   const expectedSitemapDirective = `Sitemap: ${new URL('/sitemap.xml', site.url).toString()}`;
-  const sitemapExcludedPaths = ['/download/start', '/404'];
+  const sitemapExcludedPaths = ['/download/start', '/404', '/ads.txt'];
   const metadataFailures = [];
   const requiredMainSitemapPaths = [
     '/',
@@ -255,6 +264,38 @@ try {
   );
   const configuredSiteUrl = new URL(site.url);
   const requiredSitemapCount = 18;
+  const adsTxtPath = resolve(outputDirectory, 'ads.txt');
+  let adsTxtContent = null;
+  try {
+    adsTxtContent = await readFile(adsTxtPath, 'utf8');
+  } catch (error) {
+    if (error?.code === 'ENOENT') {
+      metadataFailures.push('dist/ads.txt is missing');
+    } else {
+      throw error;
+    }
+  }
+  const publisherId = ads.publisherId.trim();
+  if (publisherId) {
+    const adsTxtPublisherId = publisherId.replace(/^ca-/, '');
+    if (!/^pub-\d+$/.test(adsTxtPublisherId)) {
+      metadataFailures.push('configured AdSense publisher ID is invalid');
+    } else {
+      const expectedAdsTxt = `google.com, ${adsTxtPublisherId}, DIRECT, f08c47fec0942fa0\n`;
+      const hasPublisherLine = adsTxtContent?.split(/\r?\n/)
+        .some((line) => line.startsWith(`google.com, ${adsTxtPublisherId},`)) ?? false;
+      if (!hasPublisherLine) {
+        metadataFailures.push('dist/ads.txt is missing the configured publisher line');
+      }
+      if (adsTxtContent !== expectedAdsTxt) {
+        metadataFailures.push('dist/ads.txt must contain exactly the configured Google seller line');
+      }
+    }
+  }
+  if (prerenderRoutes.some((route) =>
+    route.path === '/ads.txt' || route.output === 'ads.txt' || route.output.startsWith('ads.txt/'))) {
+    metadataFailures.push('ads.txt must be copied as a static file, not included in the prerender route list');
+  }
 
   for (const path of requiredMainSitemapPaths) {
     if (!sitemapRoutePaths.has(path)) {
@@ -318,7 +359,7 @@ try {
     metadataFailures.push('robots.txt is missing the configured sitemap URL');
   }
   if (sitemapExcludedPaths.some((path) => sitemap.includes(new URL(path, site.url).toString()))) {
-    metadataFailures.push('sitemap contains /download/start or /404');
+    metadataFailures.push('sitemap contains an excluded route (/download/start, /404, or /ads.txt)');
   }
 
   for (const route of prerenderRoutes) {
@@ -361,7 +402,7 @@ try {
     process.exitCode = 1;
   } else {
     console.info(
-      `PASS sitemap (${sitemapUrlBlocks.length} valid URLs), canonical URLs, robots directive; /download/start and 404 excluded from sitemap`,
+      `PASS sitemap (${sitemapUrlBlocks.length} valid URLs), canonical URLs, robots directive, static ads.txt; /download/start, 404, and /ads.txt excluded from sitemap`,
     );
   }
 } finally {

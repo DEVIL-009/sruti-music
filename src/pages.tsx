@@ -586,7 +586,7 @@ export function ContactPage() {
               </>
             )}
             {isEmailJsConfigured && (
-              <p className="contact-hours">Messages are sent through EmailJS to the destination configured for the contact template.</p>
+              <p className="contact-hours">When you submit the form, your name, email, category, subject and message are sent to EmailJS using the configured service and template. The template’s delivery destination is managed in EmailJS.</p>
             )}
             <Link to="/privacy" className="text-link">Read the privacy policy <ArrowRight size={16} /></Link>
           </aside>
@@ -607,8 +607,8 @@ export function ContactPage() {
             <label>Message<textarea name="message" rows={6} required maxLength={5000} /></label>
             <p className="form-note">
               {isEmailJsConfigured
-                ? 'Submitting sends these details to EmailJS for delivery using the configured contact template.'
-                : 'If a support address is available, this opens your email app with a draft. Otherwise, the form remains unavailable.'}
+                ? 'Submitting sends your name, email, category, subject and message to EmailJS using the configured service and template.'
+                : 'The form cannot send messages until EmailJS is configured.'}
             </p>
             <button type="submit" className="button button--primary" disabled={!contactAvailable || isSubmitting}>
               {isSubmitting ? 'Sending…' : isEmailJsConfigured ? 'Send message' : 'Prepare email'}
@@ -624,7 +624,6 @@ export function ContactPage() {
 
 export function PrivacyPage() {
   const contactEmail = site.ownerContactEmail.trim() || site.supportEmail.trim();
-  const mailtoAvailable = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail);
 
   return (
     <>
@@ -637,13 +636,7 @@ export function PrivacyPage() {
           <h2>Information handled by this website</h2>
           <p>The website is hosted on Render. When a page is requested, Render may process technical information in its hosting logs, including your IP address, browser or device details, request time and requested page or resource. The website does not operate its own analytics service.</p>
           <h2>Contact form</h2>
-          {isEmailJsConfigured ? (
-            <p>When you submit the contact form, your name, reply-to email address, category, subject and message are sent from your browser to EmailJS for delivery using the contact template configured in the EmailJS account. The website does not store submitted messages. EmailJS processes the submitted information under its <a href="https://www.emailjs.com/legal/privacy-policy/" rel="noreferrer">privacy policy</a>.</p>
-          ) : mailtoAvailable ? (
-            <p>The contact form opens a message draft in your default email application. The website does not send the form contents to a server. Nothing is sent until you choose to send the draft; your email provider then handles it.</p>
-          ) : (
-            <p>The contact form is unavailable until an EmailJS service, template and public key are configured, or a support email is provided for the email-draft option. When EmailJS is configured, submitted form fields are sent to EmailJS for delivery using the account’s contact template. The website does not store submitted messages; EmailJS processes them under its <a href="https://www.emailjs.com/legal/privacy-policy/" rel="noreferrer">privacy policy</a>.</p>
-          )}
+          <p>When you submit the contact form, your name, email address, category, subject and message are sent from your browser to EmailJS using the configured service and template for delivery. The template’s delivery destination is managed in the EmailJS account; this website’s code does not specify the recipient address. The website does not store submitted messages. EmailJS processes the submitted information under its <a href="https://www.emailjs.com/legal/privacy-policy/" rel="noreferrer">privacy policy</a>.</p>
           <h2>Privacy choices and browser storage</h2>
           <p>When the site’s lightweight consent banner is used, your accept or reject choice is stored in this browser’s local storage under a site-specific key. If a certified consent management platform is configured instead, it manages the choice through its consent interface. Use the “Privacy choices” control in the footer to revisit your choice.</p>
           <h2>Advertising and third-party technologies</h2>

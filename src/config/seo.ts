@@ -57,15 +57,13 @@ export const pageSeo = {
   },
   contact: {
     title: 'Contact & Support',
-    description: site.supportEmail.trim() || site.ownerContactEmail.trim()
-      ? 'Contact Sruti support or prepare an email draft using the website contact form.'
-      : 'Visit the Sruti contact page to review available support contact options.',
+    description: 'Contact Sruti support using the website contact form, which sends messages through EmailJS.',
     path: '/contact',
     headingText: 'Let’s talk music.',
   },
   privacy: {
     title: 'Privacy Policy',
-    description: 'How the Sruti website handles hosting logs, contact drafts, consent storage, optional advertising, and third-party links.',
+    description: 'How the Sruti website handles hosting logs, EmailJS contact submissions, consent storage, optional advertising, and third-party links.',
     path: '/privacy',
     headingText: 'Privacy, with clarity.',
   },
