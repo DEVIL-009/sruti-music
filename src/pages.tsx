@@ -224,7 +224,6 @@ export function Home() {
               <article data-reveal><span>Latest stable</span><strong>v{currentRelease.version}</strong></article>
               <article data-reveal><span>Android compatibility</span><strong>{currentRelease.minAndroidVersion}</strong></article>
               <article data-reveal><span>APK size</span><strong>{currentRelease.fileSize}</strong></article>
-              <article data-reveal><span>SHA-256</span><code>{currentRelease.sha256}</code></article>
             </div>
           ) : (
             <p className="config-note">A verified APK release is not currently available.</p>
@@ -370,11 +369,6 @@ export function DownloadPage() {
             })}
           </section>
         )}
-        <div className="container github-releases-link">
-          <a href={releaseHistoryUrl} target="_blank" rel="noopener noreferrer">
-            View all releases on GitHub <ArrowUpRight size={15} />
-          </a>
-        </div>
         {hasPublishedRelease && currentRelease.releaseNotes.length > 0 && (
           <section className="container release-notes">
             <h2>In this release</h2>

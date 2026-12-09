@@ -49,6 +49,7 @@ export function Footer() {
             Back to top <ArrowUpRight size={14} />
           </a>
         </div>
+        <p className="footer-note">Made by KAVEXA</p>
         {ads.enabled && (
           <p className="footer-note">This website may display advertising. The Sruti app does not contain ads.</p>
         )}

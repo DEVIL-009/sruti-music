@@ -34,9 +34,10 @@ export function animateAmbientMotion(root: HTMLElement, isMobile: boolean, scope
         });
       }
 
+      const isHeroFrame = element.matches('.app-screen-visual--hero .app-screen-visual__frame');
       return animate(element, {
-        translateY: [index % 2 === 0 ? -6 : 5, index % 2 === 0 ? 6 : -5],
-        duration: (isMobile ? 5800 : 4600) + (index % 4) * 550,
+        translateY: isHeroFrame ? [-6, 6] : [index % 2 === 0 ? -6 : 5, index % 2 === 0 ? 6 : -5],
+        duration: isHeroFrame ? 8000 : (isMobile ? 5800 : 4600) + (index % 4) * 550,
         ease: 'inOut(2)',
         alternate: true,
         loop: true,

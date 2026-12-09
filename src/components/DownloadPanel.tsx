@@ -1,5 +1,4 @@
-import { ArrowDownToLine, Check, Copy, ShieldCheck } from 'lucide-react';
-import { useState } from 'react';
+import { ArrowDownToLine } from 'lucide-react';
 import { currentRelease, downloadUrl, hasPublishedRelease } from '../config/release';
 import { Brand } from './Brand';
 import { ReleaseDownloadLink } from './ReleaseDownloadLink';
@@ -14,18 +13,6 @@ function Metadata({ label, value }: { label: string; value: string }) {
 }
 
 export function DownloadPanel() {
-  const [copied, setCopied] = useState(false);
-
-  async function copyChecksum() {
-    try {
-      await navigator.clipboard.writeText(currentRelease.sha256);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
-    } catch (error) {
-      console.error('Unable to copy the release checksum.', error);
-    }
-  }
-
   return (
     <section className="download-panel">
       <div className="download-panel-top">
@@ -78,15 +65,6 @@ export function DownloadPanel() {
         >
           View official release notes <span aria-hidden="true">↗</span>
         </a>
-      )}
-      {hasPublishedRelease && currentRelease.sha256 && (
-        <div className="checksum">
-          <ShieldCheck size={17} />
-          <div><span>SHA-256 checksum</span><code>{currentRelease.sha256}</code></div>
-          <button type="button" aria-label="Copy SHA-256 checksum" onClick={copyChecksum}>
-            {copied ? <Check size={16} /> : <Copy size={16} />}
-          </button>
-        </div>
       )}
     </section>
   );
