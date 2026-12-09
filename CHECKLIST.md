@@ -7,6 +7,12 @@
 - [ ] Set the real website URL in `src/config/site.ts`.
 - [ ] Set the published support email in `src/config/site.ts`.
 - [ ] Create approved AdSense display ad units and replace the placeholders in `src/config/ads.ts`.
+- [ ] Configure only the approved slot IDs for `sidebar`, `inContent` and `footerTop`; leave any unused slot empty.
+- [ ] Review `adPlacementAllowList` in `src/config/ads.ts` before changing route eligibility.
+- [ ] Verify desktop sidebar placement at 1100px and wider, and verify that no sidebar ad is requested on smaller screens.
+- [ ] Confirm in-content and footer-top ads stay below content and are labeled “Advertisement”.
+- [ ] Confirm no display ads appear on home, download, download-start, contact, privacy, terms or 404 pages.
+- [ ] Verify slot collapse when AdSense reports an unfilled ad and ensure no placement sits directly next to an APK download link.
 - [ ] Add the exact AdSense-authorized seller line to `public/ads.txt`.
 - [ ] Create a rewarded ad unit in an Ad Manager account linked to AdSense.
 - [ ] Configure the rewarded ad unit as an out-of-page rewarded format.
@@ -27,6 +33,7 @@
 ## SEO and Launch
 
 - [ ] Replace the placeholder domain and verify canonical URLs.
+- [ ] Run `npm run verify:prerender` before deployment and confirm each route passes.
 - [ ] Verify direct loads of `/features`, `/download`, `/faq` and `/download/start`.
 - [ ] Submit the production sitemap to search engines.
 - [ ] Test rewarded ads and the 8-second download fallback on desktop and mobile.

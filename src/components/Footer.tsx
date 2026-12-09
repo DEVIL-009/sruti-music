@@ -1,9 +1,16 @@
 import { ArrowUpRight } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Brand } from './Brand';
 import { site } from '../config/site';
 
 export function Footer() {
+  const [currentYear, setCurrentYear] = useState<number | null>(null);
+
+  useEffect(() => {
+    setCurrentYear(new Date().getFullYear());
+  }, []);
+
   return (
     <footer className="site-footer" data-reveal>
       <div className="container">
@@ -37,7 +44,7 @@ export function Footer() {
           </div>
         </div>
         <div className="footer-bottom">
-          <span>© {new Date().getFullYear()} Sruti. All rights reserved.</span>
+          <span>© {currentYear ? `${currentYear} ` : ''}Sruti. All rights reserved.</span>
           <a href="#top" className="back-top">
             Back to top <ArrowUpRight size={14} />
           </a>

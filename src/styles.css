@@ -588,7 +588,7 @@ img {
 }
 
 @keyframes route-enter {
-  from { opacity: 0; translate: 0 8px; }
+  from { opacity: 1; translate: 0 8px; }
   to { opacity: 1; translate: 0 0; }
 }
 
@@ -1769,10 +1769,6 @@ img {
   line-height: 1.8;
 }
 
-.faq-ad {
-  padding-bottom: 50px;
-}
-
 .about-story {
   display: grid;
   grid-template-columns: 0.85fr 1fr;
@@ -2009,25 +2005,88 @@ img {
   line-height: 1.9;
 }
 
+.content-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 48px;
+}
+
+.content-layout__main {
+  min-width: 0;
+}
+
+.content-layout__sidebar {
+  position: sticky;
+  top: 100px;
+  width: 300px;
+  min-width: 0;
+}
+
+.content-layout__sidebar:empty {
+  display: none;
+}
+
 .ad-slot {
-  min-height: 250px;
-  padding: 12px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  color: #7e858a;
+  box-sizing: border-box;
+  color: #858c92;
   font-size: 9px;
   text-align: center;
 }
 
-.ad-slot > span {
+.ad-slot__label {
   display: block;
   margin-bottom: 8px;
+  color: #858c92;
+  font-size: 9px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
-.ad-slot .adsbygoogle {
+.ad-slot--sidebar {
+  width: 300px;
+  min-height: 600px;
+}
+
+.ad-slot--sidebar .adsbygoogle {
+  width: 300px;
+  height: 600px;
+}
+
+.ad-slot--inContent {
+  width: 100%;
   min-height: 250px;
+  margin: 56px auto;
+}
+
+.content-layout + .cta-band {
+  margin-top: 120px;
+}
+
+.ad-slot--inContent .adsbygoogle {
+  width: 100%;
+  min-height: 250px;
+}
+
+.ad-slot--footerTop {
+  width: min(var(--max-width), calc(100% - 64px));
+  min-height: 120px;
+  margin: 48px auto 56px;
+}
+
+.ad-slot--footerTop .adsbygoogle {
+  width: 100%;
+  min-height: 120px;
+}
+
+@media (max-width: 1099px) {
+  .content-layout {
+    display: block;
+  }
+
+  .content-layout__sidebar {
+    display: none;
+  }
 }
 
 .rewarded-modal-backdrop {
@@ -2111,6 +2170,18 @@ img {
 
   .rewarded-modal__actions {
     flex-direction: column;
+  }
+
+  .ad-slot--inContent {
+    margin-block: 48px;
+  }
+
+  .ad-slot--footerTop {
+    width: calc(100% - 40px);
+  }
+
+  .content-layout + .cta-band {
+    margin-top: 120px;
   }
 }
 
@@ -5749,10 +5820,6 @@ img {
   background: radial-gradient(circle, rgba(226, 251, 255, 0.48), rgba(32, 213, 242, 0.2) 45%, transparent 72%);
   pointer-events: none;
   will-change: transform, opacity;
-}
-
-.motion-pending {
-  opacity: 0;
 }
 
 .motion-ripple-host > :not(.motion-ripple) {

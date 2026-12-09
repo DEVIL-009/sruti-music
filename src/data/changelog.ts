@@ -15,12 +15,12 @@ export const changelog: ChangelogEntry[] = [
     type: 'Stable release',
     features: [],
     improvements: [
-      'Updated adaptive launcher icons with a dark obsidian background and electric-cyan styling.',
-      'Refined the icon safe zone and supplied launcher assets for multiple screen densities.',
+      'Updated the Android 8.0+ adaptive launcher icon with a dark obsidian background and electric-cyan styling.',
+      'Refined icon safe-zone alignment and supplied launcher assets for multiple screen densities.',
       'Refreshed the Sruti logo used in app settings and dialogs.',
     ],
     fixes: [
-      'Fixed a white launcher icon background reported on some Android OEM launchers.',
+      'Fixed a white launcher icon background on some Android launchers.',
     ],
     knownIssues: [],
   },

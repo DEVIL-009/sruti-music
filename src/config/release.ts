@@ -38,8 +38,9 @@ export const currentRelease: Release = {
   releaseChannel: 'Stable',
   isAvailable: true,
   releaseNotes: [
-    'Updated adaptive launcher icons to prevent white backgrounds on Android 8.0+ launchers.',
-    'Refined icon safe-zone alignment and added launcher assets for multiple screen densities.',
+    'Updated the Android 8.0+ adaptive launcher icon with a dark obsidian background and electric-cyan styling.',
+    'Fixed a white launcher icon background on some Android launchers.',
+    'Refined icon safe-zone alignment and supplied launcher assets for multiple screen densities.',
     'Refreshed the in-app Sruti logo with improved contrast and a cyan glow.',
   ],
   releasePageUrl: getReleasePageUrl('1.2.2'),

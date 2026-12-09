@@ -5,6 +5,7 @@ import { Header } from './components/Header';
 import { MotionEngine } from './components/MotionEngine';
 import { ConsentManager } from './components/ConsentManager';
 import { RewardedDownloadProvider } from './components/RewardedDownloadProvider';
+import { AdSlot } from './components/AdSlot';
 import {
   AboutPage,
   ChangelogPage,
@@ -51,6 +52,7 @@ export default function App() {
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </div>
+      <AdSlot placement="footerTop" />
       <Footer />
     </RewardedDownloadProvider>
   );

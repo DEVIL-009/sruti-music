@@ -25,9 +25,10 @@ import { DownloadPanel } from './components/DownloadPanel';
 import { PageIntro } from './components/PageIntro';
 import { PageMeta } from './components/PageMeta';
 import { SectionHeading } from './components/SectionHeading';
-import { AdSlot } from './components/AdSlot';
+import { ContentLayout } from './components/ContentLayout';
 import { ReleaseDownloadLink } from './components/ReleaseDownloadLink';
 import { site } from './config/site';
+import { pageSeo } from './config/seo';
 import {
   currentRelease,
   downloadUrl,
@@ -61,7 +62,7 @@ function CtaBand() {
 export function Home() {
   return (
     <>
-      <PageMeta title="Your music. Your rules." description={site.defaultDescription} path="/" />
+      <PageMeta page={pageSeo.home} />
       <main>
         <section className="hero container">
           <div className="hero-atmosphere" aria-hidden="true" data-reveal data-motion-active>
@@ -241,26 +242,28 @@ export function Home() {
 export function FeaturesPage() {
   return (
     <>
-      <PageMeta title="Features" description="Explore the music player features described for Sruti." path="/features" />
+      <PageMeta page={pageSeo.features} />
       <main>
         <PageIntro eyebrow="The listening experience" title={<>Music that feels<br /><span>like yours.</span></>} description="A thoughtful music player for your personal library, playlists and everyday listening." />
-        <section className="container section-pad features-page-grid" data-reveal data-stagger>
-          {features.map((feature, index) => {
-            const Icon = feature.icon;
-            return (
-              <article className="feature-detail" key={feature.title} data-reveal>
-                <span className="detail-number">0{index + 1}</span>
-                <span className="feature-icon"><Icon size={21} /></span>
-                <h2>{feature.title}</h2>
-                <p>{feature.detail}</p>
-              </article>
-            );
-          })}
-        </section>
-        <section className="container capability-note" data-reveal>
-          <Shield size={18} />
-          <p>Feature descriptions are limited to capabilities provided for Sruti. Device compatibility and exact behavior may vary by release.</p>
-        </section>
+        <ContentLayout>
+          <section className="section-pad features-page-grid" data-reveal data-stagger>
+            {features.map((feature, index) => {
+              const Icon = feature.icon;
+              return (
+                <article className="feature-detail" key={feature.title} data-reveal>
+                  <span className="detail-number">0{index + 1}</span>
+                  <span className="feature-icon"><Icon size={21} /></span>
+                  <h2>{feature.title}</h2>
+                  <p>{feature.detail}</p>
+                </article>
+              );
+            })}
+          </section>
+          <section className="capability-note" data-reveal>
+            <Shield size={18} />
+            <p>Feature descriptions are limited to capabilities provided for Sruti. Device compatibility and exact behavior may vary by release.</p>
+          </section>
+        </ContentLayout>
         <CtaBand />
       </main>
     </>
@@ -293,12 +296,7 @@ export function DownloadStartPage() {
 
   return (
     <>
-      <PageMeta
-        title="Your download is starting"
-        description="Prepare and download the official Sruti Android APK."
-        path="/download/start"
-        noindex
-      />
+      <PageMeta page={pageSeo.downloadStart} />
       <main className="download-start container">
         <span className="eyebrow">Official Android release</span>
         <h1 tabIndex={-1} data-download-start-heading>Your download is<br /><span>starting.</span></h1>
@@ -331,7 +329,7 @@ export function DownloadPage() {
   ];
   return (
     <>
-      <PageMeta title="Download" description="Get the latest available official Sruti Android APK." path="/download" />
+      <PageMeta page={pageSeo.download} />
       <main>
         <PageIntro eyebrow="Official Android release" title={<>Your next listen<br /><span>starts here.</span></>} description="Get the latest available version of Sruti for Android. Downloads are published here only when an official release is ready." />
         <section className="container download-layout section-pad" data-reveal>
@@ -388,36 +386,38 @@ export function DownloadPage() {
 export function ChangelogPage() {
   return (
     <>
-      <PageMeta title="What's new" description="Release notes and updates for Sruti." path="/changelog" />
+      <PageMeta page={pageSeo.changelog} />
       <main>
         <PageIntro eyebrow="What's new" title={<>A listening experience,<br /><span>always evolving.</span></>} description="A clear record of what’s changed in each official Sruti release." />
-        <section className="container section-pad changelog-list">
-          {changelog.length ? changelog.map((entry) => (
-            <article className="changelog-entry" key={`${entry.version}-${entry.date}`} data-reveal>
-              <div className="changelog-version"><span>{entry.type || 'Release'}</span><h2>{entry.version}</h2><p>{entry.date}</p></div>
-              <div className="changelog-content">
-                {[
-                  ['New', entry.features],
-                  ['Improved', entry.improvements],
-                  ['Fixed', entry.fixes],
-                  ['Known issues', entry.knownIssues],
-                ].filter(([, values]) => values.length > 0).map(([label, values]) => (
-                  <div className="changelog-group" key={label as string}><h3>{label as string}</h3><ul>{(values as string[]).map((value) => <li key={value}>{value}</li>)}</ul></div>
-                ))}
-                <a className="changelog-release-link" href={getReleasePageUrl(entry.version)} target="_blank" rel="noopener noreferrer">
-                  Official GitHub release notes <ArrowUpRight size={14} />
-                </a>
+        <ContentLayout>
+          <section className="section-pad changelog-list">
+            {changelog.length ? changelog.map((entry) => (
+              <article className="changelog-entry" key={`${entry.version}-${entry.date}`} data-reveal>
+                <div className="changelog-version"><span>{entry.type || 'Release'}</span><h2>{entry.version}</h2><p>{entry.date}</p></div>
+                <div className="changelog-content">
+                  {[
+                    ['New', entry.features],
+                    ['Improved', entry.improvements],
+                    ['Fixed', entry.fixes],
+                    ['Known issues', entry.knownIssues],
+                  ].filter(([, values]) => values.length > 0).map(([label, values]) => (
+                    <div className="changelog-group" key={label as string}><h3>{label as string}</h3><ul>{(values as string[]).map((value) => <li key={value}>{value}</li>)}</ul></div>
+                  ))}
+                  <a className="changelog-release-link" href={getReleasePageUrl(entry.version)} target="_blank" rel="noopener noreferrer">
+                    Official GitHub release notes <ArrowUpRight size={14} />
+                  </a>
+                </div>
+              </article>
+            )) : (
+              <div className="empty-state">
+                <span className="empty-icon"><Music2 size={22} /></span>
+                <h2>No release notes yet</h2>
+                <p>There are no published Sruti releases to show right now. Check back when the first release is announced.</p>
+                <Link to="/download" className="text-link">Visit downloads <ArrowRight size={16} /></Link>
               </div>
-            </article>
-          )) : (
-            <div className="empty-state">
-              <span className="empty-icon"><Music2 size={22} /></span>
-              <h2>No release notes yet</h2>
-              <p>There are no published Sruti releases to show right now. Check back when the first release is announced.</p>
-              <Link to="/download" className="text-link">Visit downloads <ArrowRight size={16} /></Link>
-            </div>
-          )}
-        </section>
+            )}
+          </section>
+        </ContentLayout>
       </main>
     </>
   );
@@ -426,29 +426,30 @@ export function ChangelogPage() {
 export function FAQPage() {
   return (
     <>
-      <PageMeta title="FAQ & Help" description="Answers about Sruti, music playback, installation and privacy." path="/faq" />
+      <PageMeta page={pageSeo.faq} />
       <main>
         <PageIntro eyebrow="Help center" title={<>A little help<br /><span>for the way you listen.</span></>} description="Answers to common questions about Sruti, installation and the listening experience." />
-        <section className="container faq-page section-pad">
-          <div className="faq-sidebar" data-reveal>
-            <CircleHelp size={21} />
-            <h2>Need a hand?</h2>
-            <p>Find an answer below, or get in touch with the Sruti team.</p>
-            <Link to="/contact" className="text-link">Contact support <ArrowRight size={16} /></Link>
-          </div>
-          <div className="faq-groups">
-            {faqGroups.map((group) => (
-              <section className="faq-group" key={group.title} data-reveal>
-                <h2>{group.title}</h2>
-                <FAQAccordion
-                  items={group.items}
-                  idPrefix={group.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}
-                />
-              </section>
-            ))}
-          </div>
-        </section>
-        <div className="container faq-ad"><AdSlot placement="faq" /></div>
+        <ContentLayout>
+          <section className="faq-page section-pad">
+            <div className="faq-sidebar" data-reveal>
+              <CircleHelp size={21} />
+              <h2>Need a hand?</h2>
+              <p>Find an answer below, or get in touch with the Sruti team.</p>
+              <Link to="/contact" className="text-link">Contact support <ArrowRight size={16} /></Link>
+            </div>
+            <div className="faq-groups">
+              {faqGroups.map((group) => (
+                <section className="faq-group" key={group.title} data-reveal>
+                  <h2>{group.title}</h2>
+                  <FAQAccordion
+                    items={group.items}
+                    idPrefix={group.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}
+                  />
+                </section>
+              ))}
+            </div>
+          </section>
+        </ContentLayout>
       </main>
     </>
   );
@@ -457,7 +458,7 @@ export function FAQPage() {
 export function AboutPage() {
   return (
     <>
-      <PageMeta title="About Sruti" description="Learn about Sruti, an Android music player for your personal listening experience." path="/about" />
+      <PageMeta page={pageSeo.about} />
       <main>
         <PageIntro eyebrow="A note about Sruti" title={<>Your music.<br /><span>Your way.</span></>} description="A modern Android music player, made for a more personal listening experience." />
         <section className="container about-story section-pad">
@@ -507,7 +508,7 @@ export function ContactPage() {
 
   return (
     <>
-      <PageMeta title="Contact & Support" description="Get help with Sruti or send a support inquiry." path="/contact" />
+      <PageMeta page={pageSeo.contact} />
       <main>
         <PageIntro eyebrow="We’re here to help" title={<>Let’s talk<br /><span>music.</span></>} description="Questions, feedback or a little help getting started? Send a note to Sruti support." />
         <section className="container contact-layout section-pad">
@@ -544,7 +545,7 @@ export function ContactPage() {
 export function PrivacyPage() {
   return (
     <>
-      <PageMeta title="Privacy Policy" description="Read the Sruti website privacy policy and review current data-practice notes." path="/privacy" />
+      <PageMeta page={pageSeo.privacy} />
       <main>
         <PageIntro eyebrow="Legal" title={<>Privacy,<br /><span>with clarity.</span></>} description="How this website may handle information, and what still needs to be confirmed before launch." />
         <article className="container legal-content section-pad" data-reveal>
@@ -573,7 +574,7 @@ export function PrivacyPage() {
 export function TermsPage() {
   return (
     <>
-      <PageMeta title="Terms of Use" description="Read the Sruti website terms of use." path="/terms" />
+      <PageMeta page={pageSeo.terms} />
       <main>
         <PageIntro eyebrow="Legal" title={<>Straightforward<br /><span>terms.</span></>} description="Guidance for using this website and accessing official Sruti releases." />
         <article className="container legal-content section-pad" data-reveal>
@@ -600,7 +601,7 @@ export function TermsPage() {
 export function NotFoundPage() {
   return (
     <>
-      <PageMeta title="Page not found" description="The page you’re looking for could not be found." path="/404" />
+      <PageMeta page={pageSeo.notFound} />
       <main className="not-found container">
         <span className="eyebrow">404 · off the track</span>
         <h1>This page<br /><span>isn’t here.</span></h1>

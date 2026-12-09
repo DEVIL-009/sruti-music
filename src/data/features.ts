@@ -5,6 +5,7 @@ import {
   Heart,
   Library,
   ListMusic,
+  Smartphone,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -57,5 +58,12 @@ export const features: Feature[] = [
     icon: Headphones,
     detail:
       'Release notes describe dynamic album-art colors across player controls and app surfaces. Exact playback controls depend on the installed app version.',
+  },
+  {
+    title: 'Adaptive app icon',
+    description: 'A refined launcher icon and refreshed in-app logo.',
+    icon: Smartphone,
+    detail:
+      'Version 1.2.2 refreshed the adaptive launcher icon for Android 8.0+ with a dark obsidian background, electric-cyan styling and tuned safe-zone alignment. It also refreshed the Sruti logo used in settings and dialogs.',
   },
 ];

@@ -1,13 +1,25 @@
 import React from 'react';
-import ReactDOM from 'react-dom/client';
+import { hydrateRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App';
 import './styles.css';
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
+const rootElement = document.getElementById('root');
+if (!rootElement) throw new Error('Unable to find the application root element.');
+
+hydrateRoot(rootElement,
   <React.StrictMode>
     <BrowserRouter>
       <App />
     </BrowserRouter>
   </React.StrictMode>,
+  {
+    onRecoverableError(error, info) {
+      console.error(
+        'Hydration recovery:',
+        error instanceof Error ? error.message : String(error),
+        info.componentStack,
+      );
+    },
+  },
 );

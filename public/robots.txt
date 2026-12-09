@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+# A Sitemap directive is added at build time when src/config/site.ts has a valid URL.

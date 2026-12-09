@@ -36,7 +36,6 @@ export function playHeroTimeline({ root, isMobile }: HeroTimelineOptions) {
 
   if (eyebrow) {
     timeline.add(eyebrow, {
-      opacity: [0, 1],
       y: [10, 0],
       duration: 520,
     }, 30);
@@ -44,7 +43,6 @@ export function playHeroTimeline({ root, isMobile }: HeroTimelineOptions) {
 
   if (lines.length) {
     timeline.add(lines, {
-      opacity: [0, 1],
       y: [isMobile ? 18 : 28, 0],
       delay: stagger(isMobile ? 85 : 105),
       duration: isMobile ? 560 : 680,
@@ -53,7 +51,6 @@ export function playHeroTimeline({ root, isMobile }: HeroTimelineOptions) {
 
   if (promise) {
     timeline.add(promise, {
-      opacity: [0, 1],
       y: [10, 0],
       duration: 440,
     }, 290);
@@ -61,7 +58,6 @@ export function playHeroTimeline({ root, isMobile }: HeroTimelineOptions) {
 
   if (description) {
     timeline.add(description, {
-      opacity: [0, 1],
       y: [12, 0],
       duration: 520,
     }, 340);
@@ -69,7 +65,6 @@ export function playHeroTimeline({ root, isMobile }: HeroTimelineOptions) {
 
   if (core) {
     timeline.add(core, {
-      opacity: [0, 1],
       scale: [0.88, 1],
       duration: isMobile ? 760 : 920,
     }, 140);
@@ -77,7 +72,6 @@ export function playHeroTimeline({ root, isMobile }: HeroTimelineOptions) {
 
   if (actions.length) {
     timeline.add(actions, {
-      opacity: [0, 1],
       y: [8, 0],
       delay: stagger(65),
       duration: 440,
@@ -86,7 +80,6 @@ export function playHeroTimeline({ root, isMobile }: HeroTimelineOptions) {
 
   if (trustline) {
     timeline.add(trustline, {
-      opacity: [0, 1],
       y: [8, 0],
       duration: 400,
     }, 525);
