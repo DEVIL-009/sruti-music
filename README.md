@@ -33,11 +33,23 @@ The current premium display-font stack is prepared for Deltha, but no font file 
 
 - `src/config/site.ts`: site URL, support email and social links.
 - `src/config/release.ts`: verified current APK metadata, direct download URL and older official releases. Refresh these values from GitHub Releases when a new release is published.
-- `src/config/ads.ts`: publisher ID, placement IDs and approval switches. Ads are disabled by default; only configure and enable them after approval and policy review.
+- `src/config/ads.ts`: AdSense enabled state, publisher ID, per-slot IDs, consent requirement and optional certified CMP script URL. Ads and all third-party ad scripts remain disabled by default.
 - `src/data/changelog.ts`: release notes copied from the official GitHub release pages.
 - `src/animations/`: lifecycle-scoped Anime.js hero choreography, directional scroll reveals, scroll-linked parallax, ambient orbital motion and click feedback. Offscreen loops pause automatically, and the motion scope responds to viewport and reduced-motion preferences.
 
 Release source of truth: [official Sruti app releases](https://github.com/Darknight4433/Sruti_app/releases). The website uses the configured release URL directly and does not depend on the GitHub API at runtime. No support email, site domain or advertising IDs have been invented. The Privacy Policy and Terms are drafts with owner-review notices; review and update them against actual deployment practices before launch.
+
+## Rewarded Ad Setup
+
+Rewarded ads are disabled by default. To use the optional download-supported rewarded flow:
+
+1. Use an Ad Manager account that is linked to the approved Google AdSense account.
+2. Create a rewarded ad unit in Ad Manager configured as an **out-of-page rewarded** format.
+3. Configure `ads.rewardedAds.enabled`, `ads.rewardedAds.adUnitPath` and (if needed) `ads.rewardedAds.loadTimeoutMs` in `src/config/ads.ts`.
+4. Set `adUnitPath` to the exact Ad Manager inventory path assigned to the approved rewarded ad unit. Do not invent or reuse an unapproved ID.
+5. Keep consent enabled and ensure a certified Consent Management Platform or the lightweight fallback is appropriate for the website's regions.
+
+The download flow never waits indefinitely: unavailable or failed ads lead to `/download/start`, where the APK starts automatically after an 8-second countdown or can be started manually. Closing or dismissing the rewarded ad also uses the countdown fallback.
 
 ## Product feature claims
 

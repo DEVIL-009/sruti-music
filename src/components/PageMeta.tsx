@@ -1,7 +1,12 @@
 import { useEffect } from 'react';
 import { site } from '../config/site';
 
-export function PageMeta({ title, description, path }: { title: string; description: string; path: string }) {
+export function PageMeta({
+  title,
+  description,
+  path,
+  noindex = false,
+}: { title: string; description: string; path: string; noindex?: boolean }) {
   useEffect(() => {
     document.title = `${title} — ${site.name}`;
     function setMeta(selector: string, key: 'name' | 'property', value: string, content: string) {
@@ -17,6 +22,8 @@ export function PageMeta({ title, description, path }: { title: string; descript
     setMeta('meta[name="description"]', 'name', 'description', description);
     setMeta('meta[property="og:title"]', 'property', 'og:title', document.title);
     setMeta('meta[property="og:description"]', 'property', 'og:description', description);
+    if (noindex) setMeta('meta[name="robots"]', 'name', 'robots', 'noindex,follow');
+    else document.querySelector('meta[name="robots"]')?.remove();
 
     let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (site.url) {

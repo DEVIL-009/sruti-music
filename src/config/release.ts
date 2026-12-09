@@ -93,6 +93,15 @@ export const releaseHistory: Release[] = [
   },
 ];
 
+export function getOfficialReleaseDownloadUrl(value: string): string | null {
+  const safeUrl = getSafeReleaseUrl(value);
+  if (!safeUrl) return null;
+  const officialReleases = [currentRelease, ...releaseHistory];
+  return officialReleases.some(
+    (release) => release.isAvailable && getSafeReleaseUrl(release.apkUrl) === safeUrl,
+  ) ? safeUrl : null;
+}
+
 export function getSafeReleaseUrl(value: string): string | null {
   const url = value.trim();
   if (!url) return null;

@@ -1,0 +1,4 @@
+# Placeholder only. AdSense ads.txt authorization is disabled until the real publisher ID is set.
+# When your Google AdSense account is approved, replace this file with the exact
+# authorized seller line provided by Google, for example:
+# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0

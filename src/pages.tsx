@@ -11,9 +11,9 @@ import {
   Shield,
   Smartphone,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { AppShowcase } from './components/AppShowcase';
 import { AppScreenVisual } from './components/AppScreenVisual';
 import { HeroComposition } from './components/HeroComposition';
@@ -30,6 +30,8 @@ import { ReleaseDownloadLink } from './components/ReleaseDownloadLink';
 import { site } from './config/site';
 import {
   currentRelease,
+  downloadUrl,
+  getOfficialReleaseDownloadUrl,
   getReleasePageUrl,
   getSafeReleaseUrl,
   hasPublishedRelease,
@@ -265,6 +267,59 @@ export function FeaturesPage() {
   );
 }
 
+export function DownloadStartPage() {
+  const [countdown, setCountdown] = useState(8);
+  const { state: routeState } = useLocation();
+  const requestedUrl = (routeState as { downloadUrl?: string } | null)?.downloadUrl;
+  const startUrl = requestedUrl
+    ? getOfficialReleaseDownloadUrl(requestedUrl)
+    : downloadUrl;
+
+  useEffect(() => {
+    if (!startUrl) return;
+    const apkUrl = startUrl;
+    const interval = window.setInterval(() => {
+      setCountdown((current) => {
+        if (current <= 1) {
+          window.clearInterval(interval);
+          window.location.assign(apkUrl);
+          return 0;
+        }
+        return current - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(interval);
+  }, [startUrl]);
+
+  return (
+    <>
+      <PageMeta
+        title="Your download is starting"
+        description="Prepare and download the official Sruti Android APK."
+        path="/download/start"
+        noindex
+      />
+      <main className="download-start container">
+        <span className="eyebrow">Official Android release</span>
+        <h1 tabIndex={-1} data-download-start-heading>Your download is<br /><span>starting.</span></h1>
+        {startUrl ? (
+          <>
+            <p>
+              Starting automatically in <strong>{countdown}</strong> second{countdown === 1 ? '' : 's'}.
+            </p>
+            <a className="button button--primary button--large" href={startUrl}>
+              Download now <Download size={17} />
+            </a>
+          </>
+        ) : (
+          <p className="config-note">A verified APK is not currently available. Please return to the download page.</p>
+        )}
+        <Link to="/download" className="text-link">Back to download details <ArrowRight size={16} /></Link>
+      </main>
+    </>
+  );
+}
+
 export function DownloadPage() {
   const installSteps = [
     hasPublishedRelease
@@ -304,7 +359,11 @@ export function DownloadPage() {
                   </div>
                   <span>{release.fileSize}</span>
                   <span>{release.minAndroidVersion || 'Compatibility not provided'}</span>
-                  {releaseUrl ? <a href={releaseUrl}>Download APK <ArrowUpRight size={14} /></a> : <span>Unavailable</span>}
+                  {releaseUrl ? (
+                    <ReleaseDownloadLink className="release-download-link" downloadHref={releaseUrl}>
+                      Download APK <ArrowUpRight size={14} />
+                    </ReleaseDownloadLink>
+                  ) : <span>Unavailable</span>}
                 </article>
               );
             })}
@@ -496,7 +555,7 @@ export function PrivacyPage() {
           <h2>Server logs</h2>
           <p>The hosting provider may process technical request information such as IP address, request time, browser details and requested resources in server logs. The site owner must confirm the provider, data collected, retention period and applicable safeguards before publication.</p>
           <h2>Cookies, analytics and advertising</h2>
-          <p>Analytics and advertising are disabled in this website’s current configuration. If Google AdSense or another analytics or advertising service is enabled, this policy, consent requirements and related disclosures must be reviewed and updated before activation. Third-party providers may use cookies or similar technologies according to their own policies.</p>
+          <p>Advertising scripts are not loaded by default. Ad placements and the Google AdSense loader remain disabled until enabled and configured by the site owner. If advertising is enabled, consent choices will gate loading, and Google may process information or use cookies and similar technologies under its own policies. The owner must review consent requirements and disclosures for every deployment region before activation.</p>
           <h2>Contact information</h2>
           <p>If you contact support using the mailto form, the website prepares a draft in your email application; it does not transmit the message itself. Your email provider processes the message when you choose to send it. Configure and publish the official support contact before launch.</p>
           <h2>Third-party services</h2>

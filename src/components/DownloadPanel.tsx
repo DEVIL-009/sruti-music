@@ -2,6 +2,7 @@ import { ArrowDownToLine, Check, Copy, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 import { currentRelease, downloadUrl, hasPublishedRelease } from '../config/release';
 import { Brand } from './Brand';
+import { ReleaseDownloadLink } from './ReleaseDownloadLink';
 
 function Metadata({ label, value }: { label: string; value: string }) {
   return (
@@ -50,13 +51,13 @@ export function DownloadPanel() {
         <Metadata label="Version code" value={currentRelease.versionCode} />
       </div>
       {hasPublishedRelease ? (
-        <a
+        <ReleaseDownloadLink
           className="button button--primary button--large download-action"
-          href={downloadUrl || undefined}
+          downloadHref={downloadUrl ?? undefined}
         >
           <ArrowDownToLine size={18} />
           Download official APK
-        </a>
+        </ReleaseDownloadLink>
       ) : (
         <button className="button button--disabled button--large download-action" type="button" disabled>
           <ArrowDownToLine size={18} />

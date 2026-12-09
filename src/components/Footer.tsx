@@ -27,6 +27,13 @@ export function Footer() {
             <Link to="/contact">Contact</Link>
             <Link to="/privacy">Privacy policy</Link>
             <Link to="/terms">Terms of use</Link>
+            <button
+              type="button"
+              className="footer-choice"
+              onClick={() => window.dispatchEvent(new Event('sruti-open-consent'))}
+            >
+              Privacy choices
+            </button>
           </div>
         </div>
         <div className="footer-bottom">

@@ -3,6 +3,8 @@ import { useEffect } from 'react';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { MotionEngine } from './components/MotionEngine';
+import { ConsentManager } from './components/ConsentManager';
+import { RewardedDownloadProvider } from './components/RewardedDownloadProvider';
 import {
   AboutPage,
   ChangelogPage,
@@ -13,6 +15,7 @@ import {
   Home,
   NotFoundPage,
   PrivacyPage,
+  DownloadStartPage,
   TermsPage,
 } from './pages';
 
@@ -28,15 +31,17 @@ export default function App() {
   const { pathname } = useLocation();
 
   return (
-    <>
+    <RewardedDownloadProvider>
       <ScrollToTop />
       <MotionEngine />
+      <ConsentManager />
       <Header />
       <div className="route-transition" key={pathname}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/features" element={<FeaturesPage />} />
           <Route path="/download" element={<DownloadPage />} />
+          <Route path="/download/start" element={<DownloadStartPage />} />
           <Route path="/changelog" element={<ChangelogPage />} />
           <Route path="/faq" element={<FAQPage />} />
           <Route path="/about" element={<AboutPage />} />
@@ -47,6 +52,6 @@ export default function App() {
         </Routes>
       </div>
       <Footer />
-    </>
+    </RewardedDownloadProvider>
   );
 }

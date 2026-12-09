@@ -1,9 +1,15 @@
 export const ads = {
   enabled: false,
-  approved: false,
   publisherId: '',
+  consentRequired: true,
+  cmpScriptUrl: '',
   slots: {
     informational: '',
     faq: '',
+  },
+  rewardedAds: {
+    enabled: false,
+    adUnitPath: '',
+    loadTimeoutMs: 3000,
   },
 };
