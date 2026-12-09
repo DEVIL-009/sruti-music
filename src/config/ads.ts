@@ -1,8 +1,8 @@
 export type AdPlacement = 'sidebar' | 'inContent' | 'footerTop';
 
 export const ads = {
-  enabled: false,
-  publisherId: '',
+  enabled: true,
+  publisherId: 'ca-pub-5300849047423670',
   consentRequired: true,
   cmpScriptUrl: '',
   slots: {

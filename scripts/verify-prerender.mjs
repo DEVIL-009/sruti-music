@@ -48,6 +48,7 @@ try {
     { default: App },
     { MemoryRouter },
     { site },
+    { ads },
     { blogArticles },
     { downloadUrl },
   ] = await Promise.all([
@@ -55,6 +56,7 @@ try {
     vite.ssrLoadModule('/src/App.tsx'),
     vite.ssrLoadModule('/scripts/router-ssr.ts'),
     vite.ssrLoadModule('/src/config/site.ts'),
+    vite.ssrLoadModule('/src/config/ads.ts'),
     vite.ssrLoadModule('/src/data/blog.ts'),
     vite.ssrLoadModule('/src/config/release.ts'),
   ]);
@@ -80,7 +82,7 @@ try {
     console.warn(`[prerender] Expected at least 8 blog articles; found ${blogArticles.length}.`);
   }
 
-  const scriptPattern = /<script\b[^>]*(?:adsbygoogle|googlesyndication|securepubads|gpt\.js)[^>]*>/i;
+  const adScriptPattern = /<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi;
   const apkHrefPattern = /<a\b[^>]*\bhref=["']([^"']+\.apk(?:[?#][^"']*)?)["'][^>]*>/gi;
   const legalTrustRoutes = new Set(['/privacy', '/terms', '/about', '/contact']);
   const placeholderPattern = /\b(?:TODO|undefined|being configured)\b|\{\{/i;
@@ -168,7 +170,21 @@ try {
         failures.push('hero image is not eagerly loaded');
       }
     }
-    if (scriptPattern.test(html)) failures.push('AdSense or GPT script tag found');
+    const adScripts = [...html.matchAll(adScriptPattern)]
+      .map((match) => match[1])
+      .filter((src) => /adsbygoogle|googlesyndication|securepubads|gpt\.js/i.test(src));
+    const adsenseScripts = adScripts.filter((src) => /adsbygoogle\.js/i.test(src));
+    const gptScripts = adScripts.filter((src) => /securepubads|gpt\.js/i.test(src));
+    const expectedAdsenseUrl =
+      `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(ads.publisherId)}`;
+    if (ads.enabled && /^ca-pub-\d+$/.test(ads.publisherId)) {
+      if (adsenseScripts.length !== 1 || adsenseScripts[0] !== expectedAdsenseUrl) {
+        failures.push('expected exactly one configured AdSense verification script');
+      }
+    } else if (adsenseScripts.length) {
+      failures.push('AdSense script found while verification is disabled or misconfigured');
+    }
+    if (gptScripts.length) failures.push('GPT script tag found');
     if (legalTrustRoutes.has(entry.route) && placeholderPattern.test(html)) {
       failures.push('raw placeholder token found');
     }
@@ -207,7 +223,7 @@ try {
       console.error(`FAIL ${entry.route}: ${failures.join('; ')}`);
       process.exitCode = 1;
     } else {
-      console.info(`PASS ${entry.route}: heading, title, description${entry.route.startsWith('/blog/') && entry.route !== '/blog' ? ', Article/BreadcrumbList JSON-LD' : ''}, initial markup parity; no AdSense/GPT script`);
+      console.info(`PASS ${entry.route}: heading, title, description${entry.route.startsWith('/blog/') && entry.route !== '/blog' ? ', Article/BreadcrumbList JSON-LD' : ''}, initial markup parity; one configured AdSense verification script, no GPT script`);
     }
   }
 

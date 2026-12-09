@@ -25,12 +25,14 @@ try {
     { prerenderRoutes, pageSeo },
     { renderPageHead },
     { site },
+    { ads },
     { StaticRouter },
   ] = await Promise.all([
       vite.ssrLoadModule('/src/App.tsx'),
       vite.ssrLoadModule('/src/config/seo.ts'),
       vite.ssrLoadModule('/src/components/PageMeta.tsx'),
       vite.ssrLoadModule('/src/config/site.ts'),
+      vite.ssrLoadModule('/src/config/ads.ts'),
       vite.ssrLoadModule('/scripts/router-ssr.ts'),
     ]);
 
@@ -50,7 +52,14 @@ try {
       '<div id="root"></div>',
       `<div id="root">${content}</div>`,
     );
-    return html.replace('</head>', `    ${renderPageHead(metadata)}\n  </head>`);
+    const publisherIdIsValid = /^ca-pub-\d+$/.test(ads.publisherId);
+    const verificationScript = ads.enabled && publisherIdIsValid
+      ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(ads.publisherId)}" crossorigin="anonymous" data-sruti-adsense="true" data-sruti-verification="true"></script>`
+      : '';
+    return html.replace(
+      '</head>',
+      `    ${renderPageHead(metadata)}\n    ${verificationScript}\n  </head>`,
+    );
   }
 
   for (const route of prerenderRoutes) {

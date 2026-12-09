@@ -32,7 +32,7 @@ function loadAdScript(publisherId: string): Promise<void> {
   adScriptPromise = new Promise((resolve, reject) => {
     const existing = document.querySelector<HTMLScriptElement>('script[data-sruti-adsense]');
     if (existing) {
-      if (existing.dataset.loaded === 'true') resolve();
+      if (existing.dataset.loaded === 'true' || existing.dataset.srutiVerification === 'true') resolve();
       else {
         existing.addEventListener('load', () => resolve(), { once: true });
         existing.addEventListener('error', () => {

@@ -27,7 +27,13 @@ The production build also prerenders the public routes into route-specific HTML,
 
 Blog articles are loaded from `src/content/blog/*.md` at build time using Vite's raw glob import. Add articles there using the required frontmatter contract; article route metadata, JSON-LD, and sitemap entries are generated from those files. The index and home strip handle an empty articles folder. Article bylines use `site.authorName` in `src/config/site.ts`; set it to the verified site author before publishing articles.
 
-Run `npm run check:launch` before production release to print the required configuration checklist. It exits non-zero while `site.url`, `site.ownerName`, `site.supportEmail`, `site.authorName`, `site.legalReviewed`, or `ads.publisherId` is missing or unset. The check is informational and is not part of the normal build; it does not enable ads.
+Run `npm run check:launch` before production release to print the required configuration checklist. It exits non-zero while `site.url`, `site.ownerName`, `site.supportEmail`, `site.authorName`, `site.legalReviewed`, `ads.publisherId`, or an EmailJS service ID, template ID or public key is missing or unset. The check is informational and is not part of the normal build; it does not enable ads.
+
+## Contact Form (EmailJS)
+
+The contact form can send messages through EmailJS. The supplied service ID is set in `src/config/emailjs.ts`; the template ID and EmailJS public key are intentionally empty until the account owner supplies them. The form only sends when all three values are present. Otherwise, a configured `site.supportEmail` enables a mail-draft fallback; without either setup, the form stays disabled.
+
+In the EmailJS dashboard, create a template with form variables named `from_name`, `reply_to`, `category`, `subject` and `message`. Configure its recipient and reply-to behavior in the dashboard, then add the real template ID and browser public key to `src/config/emailjs.ts`. Restrict allowed origins in the EmailJS account settings to the site's production origin and any development origin you actually use. The browser public key is designed for client-side use; never put an EmailJS private key in this frontend. Review EmailJS privacy and retention settings before enabling sending. `npm run check:launch` reports missing EmailJS template/public-key values.
 
 ## Visual assets
 
@@ -38,12 +44,13 @@ The current premium display-font stack is prepared for Deltha, but no font file 
 ## Configuration
 
 - `src/config/site.ts`: site URL, owner name, owner contact email, optional owner region, author name, support email, legal-review status and social links. Owner and contact values should remain empty until confirmed.
+- `src/config/emailjs.ts`: EmailJS service ID, template ID and browser public key for the contact form. The form remains inactive until all required values are populated.
 - `src/config/release.ts`: verified current APK metadata, direct download URL and older official releases. Refresh these values from GitHub Releases when a new release is published.
 - `src/config/ads.ts`: AdSense enabled state, publisher ID, `sidebar`/`inContent`/`footerTop` slot IDs, consent requirement, optional certified CMP URL, and the central route placement allow-list. Ads and third-party ad scripts remain disabled by default.
 - `src/data/changelog.ts`: release notes copied from the official GitHub release pages.
 - `src/animations/`: lifecycle-scoped Anime.js hero choreography, directional scroll reveals, scroll-linked parallax, ambient orbital motion and click feedback. Offscreen loops pause automatically, and the motion scope responds to viewport and reduced-motion preferences.
 
-Release source of truth: [official Sruti app releases](https://github.com/Darknight4433/Sruti_app/releases). The website uses the configured release URL directly and does not depend on the GitHub API at runtime. No owner identity, support email, region or advertising IDs have been invented. The Privacy Policy and Terms explain the website’s current hosting, mail-draft and consent behavior, and conditionally describe ad technologies only if enabled. An owner-review notice remains visible until `site.legalReviewed` is set to `true` after review.
+Release source of truth: [official Sruti app releases](https://github.com/Darknight4433/Sruti_app/releases). The website uses the configured release URL directly and does not depend on the GitHub API at runtime. No owner identity, support email, region or advertising IDs have been invented. The Privacy Policy and Terms explain the website’s current hosting, configured contact-form behavior and consent handling, and conditionally describe ad technologies only if enabled. An owner-review notice remains visible until `site.legalReviewed` is set to `true` after review.
 
 ## Rewarded Ad Setup
 
@@ -60,6 +67,8 @@ The download flow never waits indefinitely: unavailable or failed ads lead to `/
 ## Display Ad Placement
 
 Display ad slots are disabled until `ads.enabled`, the publisher ID, the individual slot IDs and the existing consent gate are all configured. The central allow-list in `src/config/ads.ts` currently permits a maximum of three slots per page, and limits placements to `/features`, `/faq` and `/changelog`. Home, download and download-start, contact, privacy, terms and unknown routes are excluded. Sidebar inventory is requested only at desktop widths of at least 1100px and reserves a 300×600 layout; in-content inventory reserves about 250px; the footer-top strip reserves about 120px. Slots are labeled “Advertisement” and collapse when AdSense reports an unfilled slot. No ad placement is inside the footer or adjacent to an APK download control.
+
+The supplied publisher ID is configured for AdSense site verification. With `ads.enabled=true`, the prerender step adds one asynchronous AdSense verification script to each generated page head so Google can verify the site. This script can load before the visitor makes a consent choice. Display ad requests remain gated by consent and do not render until approved slot IDs are configured; rewarded ads remain disabled until their Ad Manager unit is supplied and approved.
 
 ## Product feature claims
 

@@ -83,7 +83,7 @@ export function ConsentManager() {
     <aside className="consent-banner" role="dialog" aria-label="Privacy and advertising choices" aria-modal="false">
       <div className="consent-banner__copy">
         <strong>Privacy choices</strong>
-        <p>Sruti may use advertising cookies when ads are enabled. Choose whether to allow personalized advertising.</p>
+        <p>The Google AdSense verification script loads for site verification. When approved display slots are configured, this choice controls whether the site requests ads and allows personalization where required.</p>
       </div>
       <div className="consent-banner__actions">
         <button type="button" className="button button--secondary" onClick={() => updateChoice('rejected')}>

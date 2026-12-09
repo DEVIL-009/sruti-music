@@ -29,6 +29,7 @@ import { ContentLayout } from './components/ContentLayout';
 import { FromTheBlog } from './components/BlogPages';
 import { ReleaseDownloadLink } from './components/ReleaseDownloadLink';
 import { site } from './config/site';
+import { emailJs, isEmailJsConfigured } from './config/emailjs';
 import { pageSeo } from './config/seo';
 import {
   currentRelease,
@@ -510,19 +511,48 @@ export function AboutPage() {
 
 export function ContactPage() {
   const [validationMessage, setValidationMessage] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const email = site.supportEmail.trim() || site.ownerContactEmail.trim();
   const emailConfigured = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  const contactAvailable = emailConfigured || isEmailJsConfigured;
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!emailConfigured) {
-      setValidationMessage('A support email address is unavailable. Please try again later.');
+    const form = event.currentTarget;
+
+    if (isEmailJsConfigured) {
+      setIsSubmitting(true);
+      setValidationMessage('');
+      try {
+        const { default: emailjs } = await import('@emailjs/browser');
+        await emailjs.sendForm(
+          emailJs.serviceId,
+          emailJs.templateId,
+          form,
+          { publicKey: emailJs.publicKey },
+        );
+        form.reset();
+        setValidationMessage('Your message was sent. Thank you for contacting Sruti.');
+      } catch (error) {
+        console.error(
+          'Unable to send the contact form through EmailJS.',
+          error instanceof Error ? error.message : String(error),
+        );
+        setValidationMessage('Your message could not be sent. Please try again later.');
+      } finally {
+        setIsSubmitting(false);
+      }
       return;
     }
 
-    const formData = new FormData(event.currentTarget);
-    const name = String(formData.get('name') ?? '').trim();
-    const replyTo = String(formData.get('email') ?? '').trim();
+    if (!emailConfigured) {
+      setValidationMessage('The contact form is not available yet. Please try again later.');
+      return;
+    }
+
+    const formData = new FormData(form);
+    const name = String(formData.get('from_name') ?? '').trim();
+    const replyTo = String(formData.get('reply_to') ?? '').trim();
     const category = String(formData.get('category') ?? '').trim();
     const subject = String(formData.get('subject') ?? '').trim();
     const message = String(formData.get('message') ?? '').trim();
@@ -538,7 +568,7 @@ export function ContactPage() {
         <PageIntro
           eyebrow="We’re here to help"
           title={<>Let’s talk<br /><span>music.</span></>}
-          description={emailConfigured
+          description={contactAvailable
             ? 'Questions, feedback or a little help getting started? Send a note to Sruti support.'
             : 'Questions, feedback or a little help getting started? Review the contact options below.'}
         />
@@ -546,7 +576,7 @@ export function ContactPage() {
           <aside className="contact-card" data-reveal>
             <span className="contact-icon"><Mail size={21} /></span>
             <h2>Contact support</h2>
-            <p>{emailConfigured
+            <p>{contactAvailable
               ? 'For help with the app, installation or privacy questions, use the contact form.'
               : 'A support email address is not currently available.'}</p>
             {emailConfigured && (
@@ -555,26 +585,34 @@ export function ContactPage() {
                 <p className="contact-hours">For support inquiries, replies are sent by email.</p>
               </>
             )}
+            {isEmailJsConfigured && (
+              <p className="contact-hours">Messages are sent through EmailJS to the destination configured for the contact template.</p>
+            )}
             <Link to="/privacy" className="text-link">Read the privacy policy <ArrowRight size={16} /></Link>
           </aside>
           <form className="contact-form" data-reveal onSubmit={handleSubmit}>
-            {!emailConfigured && (
+            {!contactAvailable && (
               <p className="config-note" role="status">
-                A support address is not available, so this form cannot open an email draft.
+                EmailJS settings or a support email address are required before the form can be used.
               </p>
             )}
             <div className="form-row">
-              <label>Name<input name="name" autoComplete="name" required maxLength={100} /></label>
-              <label>Email<input name="email" type="email" autoComplete="email" required maxLength={254} /></label>
+              <label>Name<input name="from_name" autoComplete="name" required maxLength={100} /></label>
+              <label>Email<input name="reply_to" type="email" autoComplete="email" required maxLength={254} /></label>
             </div>
             <div className="form-row">
               <label>Category<select name="category" defaultValue="General question"><option>General question</option><option>Installation help</option><option>Bug report</option><option>Privacy inquiry</option></select></label>
               <label>Subject<input name="subject" required maxLength={150} /></label>
             </div>
             <label>Message<textarea name="message" rows={6} required maxLength={5000} /></label>
-            <p className="form-note">This opens your default email app with a draft. Your message is not sent by this website.</p>
-            <button type="submit" className="button button--primary" disabled={!emailConfigured}>
-              Prepare email <ArrowRight size={16} />
+            <p className="form-note">
+              {isEmailJsConfigured
+                ? 'Submitting sends these details to EmailJS for delivery using the configured contact template.'
+                : 'If a support address is available, this opens your email app with a draft. Otherwise, the form remains unavailable.'}
+            </p>
+            <button type="submit" className="button button--primary" disabled={!contactAvailable || isSubmitting}>
+              {isSubmitting ? 'Sending…' : isEmailJsConfigured ? 'Send message' : 'Prepare email'}
+              <ArrowRight size={16} />
             </button>
             {validationMessage && <p role="status" className="form-status">{validationMessage}</p>}
           </form>
@@ -586,6 +624,7 @@ export function ContactPage() {
 
 export function PrivacyPage() {
   const contactEmail = site.ownerContactEmail.trim() || site.supportEmail.trim();
+  const mailtoAvailable = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail);
 
   return (
     <>
@@ -601,11 +640,17 @@ export function PrivacyPage() {
           <h2>Information handled by this website</h2>
           <p>The website is hosted on Render. When a page is requested, Render may process technical information in its hosting logs, including your IP address, browser or device details, request time and requested page or resource. The website does not operate its own analytics service.</p>
           <h2>Contact form</h2>
-          <p>The contact form builds a message in your device’s default email application. The website does not send the form contents to a server. Nothing is sent until you choose to send the draft; your email provider then handles it.</p>
+          {isEmailJsConfigured ? (
+            <p>When you submit the contact form, your name, reply-to email address, category, subject and message are sent from your browser to EmailJS for delivery using the contact template configured in the EmailJS account. The website does not store submitted messages. EmailJS processes the submitted information under its <a href="https://www.emailjs.com/legal/privacy-policy/" rel="noreferrer">privacy policy</a>.</p>
+          ) : mailtoAvailable ? (
+            <p>The contact form opens a message draft in your default email application. The website does not send the form contents to a server. Nothing is sent until you choose to send the draft; your email provider then handles it.</p>
+          ) : (
+            <p>The contact form is unavailable until an EmailJS service, template and public key are configured, or a support email is provided for the email-draft option. When EmailJS is configured, submitted form fields are sent to EmailJS for delivery using the account’s contact template. The website does not store submitted messages; EmailJS processes them under its <a href="https://www.emailjs.com/legal/privacy-policy/" rel="noreferrer">privacy policy</a>.</p>
+          )}
           <h2>Privacy choices and browser storage</h2>
           <p>When the site’s lightweight consent banner is used, your accept or reject choice is stored in this browser’s local storage under a site-specific key. If a certified consent management platform is configured instead, it manages the choice through its consent interface. Use the “Privacy choices” control in the footer to revisit your choice.</p>
           <h2>Advertising and third-party technologies</h2>
-          <p>Advertising is disabled in this site’s current configuration. If enabled, display advertising may be served through Google AdSense and rewarded advertising through Google Ad Manager. Google and other advertising vendors may use cookies or similar technologies to serve or measure ads, including ads based on prior visits to this or other sites. Where required, advertising and personalization depend on the applicable consent choice. The optional rewarded ad flow is not required to download the app; choosing not to watch it continues to the standard download flow.</p>
+          <p>The Google AdSense verification script is included in the page head and may load before you make a privacy choice so Google can verify this site. No display ad-unit IDs are currently configured, so this site does not currently request display ads. If approved display slots are configured, ads may be served through Google AdSense; the optional rewarded download flow may use Google Ad Manager when its inventory is configured. Google and other advertising vendors may use cookies or similar technologies to serve or measure ads, including ads based on prior visits to this or other sites. Where required, ad requests and personalization depend on the applicable consent choice. The optional rewarded ad flow is not required to download the app; choosing not to watch it continues to the standard download flow.</p>
           <p>Learn more in <a href="https://policies.google.com/technologies/partner-sites" rel="noreferrer">How Google uses information from sites or apps that use its services</a>. You can review or change Google ad personalization in <a href="https://adssettings.google.com/" rel="noreferrer">Google Ads Settings</a>. Additional opt-out information is available from <a href="https://www.aboutads.info/choices/" rel="noreferrer">aboutads.info</a> and <a href="https://www.youronlinechoices.eu/" rel="noreferrer">youronlinechoices.eu</a>. These third-party controls are subject to their own terms and availability.
           </p>
           <h2>Third-party downloads and links</h2>
@@ -613,7 +658,7 @@ export function PrivacyPage() {
           <h2>Children</h2>
           <p>This website is not directed to children under 13, or under 16 where that is the applicable age under local law. The site does not knowingly seek personal information from children through its own forms.</p>
           <h2>Retention and privacy rights</h2>
-          <p>Hosting log retention is managed by Render under its policies and settings; this website does not set a separate log-retention period. The website does not receive contact-form messages, so those drafts are not retained by the site. Where privacy law gives you rights to access, correct or request deletion of personal information, you may contact the site owner. Third-party providers handle data they receive under their own practices.</p>
+          <p>Hosting log retention is managed by Render under its policies and settings; this website does not set a separate log-retention period. The website does not store contact-form submissions. If you send a message through EmailJS, that provider may process the form fields under its privacy policy and service settings. Where privacy law gives you rights to access, correct or request deletion of personal information, you may contact the site owner. Third-party providers handle data they receive under their own practices.</p>
           {contactEmail ? (
             <p>For privacy requests, contact <a href={`mailto:${encodeURIComponent(contactEmail)}`}>{contactEmail}</a>.</p>
           ) : (

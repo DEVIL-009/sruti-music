@@ -5,6 +5,7 @@
 - [ ] Apply for a Google AdSense account and complete site, identity and policy review.
 - [ ] Buy and configure the production custom domain.
 - [x] Set the supplied Render site URL (`https://sruti-music.onrender.com`) in `src/config/site.ts`.
+- [x] Configure the supplied AdSense publisher ID and a single verification script in each prerendered page head.
 - [ ] Set the published support email in `src/config/site.ts`.
 - [ ] Create approved AdSense display ad units and replace the placeholders in `src/config/ads.ts`.
 - [ ] Configure only the approved slot IDs for `sidebar`, `inContent` and `footerTop`; leave any unused slot empty.
@@ -20,7 +21,8 @@
 - [ ] Confirm `ads.rewardedAds.loadTimeoutMs` is appropriate for the deployed inventory.
 - [ ] Set `ads.rewardedAds.enabled` only after the rewarded inventory is approved and tested.
 - [ ] Configure a certified CMP when required and set `ads.cmpScriptUrl`.
-- [ ] Keep `ads.enabled=false` and `ads.rewardedAds.enabled=false` until production approval is complete.
+- [x] Keep `ads.enabled=true` for site verification; no display ads render until approved slot IDs are configured and consent is granted.
+- [ ] Keep `ads.rewardedAds.enabled=false` until the rewarded inventory is approved and tested.
 
 ## Privacy and Legal
 
@@ -33,6 +35,9 @@
 - [ ] Review consent requirements and advertising personalization controls for the regions served.
 - [ ] Set `site.legalReviewed = true` only after the owner has completed legal and factual review.
 - [ ] Run `npm run check:launch` and resolve each missing production value it reports.
+- [ ] Create the EmailJS contact template using `from_name`, `reply_to`, `category`, `subject` and `message`; configure its verified destination and reply-to behavior.
+- [ ] Add the EmailJS template ID and browser public key to `src/config/emailjs.ts`, and restrict allowed origins in EmailJS settings. Never add a private key to the website.
+- [ ] Review EmailJS privacy and retention settings before enabling contact form submissions.
 
 ## SEO and Launch
 

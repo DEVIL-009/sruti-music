@@ -8,9 +8,10 @@ const vite = await createServer({
 });
 
 try {
-  const [{ site }, { ads }] = await Promise.all([
+  const [{ site }, { ads }, { emailJs }] = await Promise.all([
     vite.ssrLoadModule('/src/config/site.ts'),
     vite.ssrLoadModule('/src/config/ads.ts'),
+    vite.ssrLoadModule('/src/config/emailjs.ts'),
   ]);
   const checks = [
     ['site.url', site.url],
@@ -19,6 +20,9 @@ try {
     ['authorName', site.authorName],
     ['legalReviewed', site.legalReviewed === true ? 'true' : ''],
     ['ads.publisherId', ads.publisherId],
+    ['EmailJS serviceId', emailJs.serviceId],
+    ['EmailJS templateId', emailJs.templateId],
+    ['EmailJS publicKey', emailJs.publicKey],
   ];
   let missing = false;
 
