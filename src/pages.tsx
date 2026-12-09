@@ -25,6 +25,8 @@ import { DownloadPanel } from './components/DownloadPanel';
 import { PageIntro } from './components/PageIntro';
 import { PageMeta } from './components/PageMeta';
 import { SectionHeading } from './components/SectionHeading';
+import { SectionEyebrow } from './components/SectionEyebrow';
+import { MusicDivider } from './components/MusicDivider';
 import { ContentLayout } from './components/ContentLayout';
 import { FromTheBlog } from './components/BlogPages';
 import { ReleaseDownloadLink } from './components/ReleaseDownloadLink';
@@ -35,11 +37,9 @@ import {
   currentRelease,
   downloadUrl,
   getOfficialReleaseDownloadUrl,
-  getReleasePageUrl,
   getSafeReleaseUrl,
   hasPublishedRelease,
   releaseHistory,
-  releaseHistoryUrl,
 } from './config/release';
 import { changelog } from './data/changelog';
 import { faqGroups } from './data/faq';
@@ -74,8 +74,8 @@ export function Home() {
           <div className="hero-copy" data-reveal>
             <span className="eyebrow"><span className="eyebrow-dot" /> Free Android music player</span>
             <h1 aria-label="Your music. Your rules.">
-              <span className="hero-line-mask"><span className="hero-line">Your music.</span></span>
-              <span className="hero-line-mask"><span className="hero-line hero-line--accent">Your rules.</span></span>
+              <span className="hero-line-mask" aria-hidden="true"><span className="hero-line">Your music.</span></span>
+              <span className="hero-line-mask" aria-hidden="true"><span className="hero-line hero-line--accent">Your rules.</span></span>
             </h1>
             <p className="hero-promise">No in-app ads. No subscriptions.</p>
             <p>
@@ -103,7 +103,7 @@ export function Home() {
 
         <section className="ad-free-section container" data-reveal id="experience">
           <div className="ad-free-heading">
-            <span className="eyebrow">A listening experience that stays yours</span>
+            <SectionEyebrow index={1} total={8}>A listening experience that stays yours</SectionEyebrow>
             <h2>Your music deserves<br /><span>no interruptions.</span></h2>
             <p>Enjoy Sruti without in-app advertising or a required subscription.</p>
           </div>
@@ -115,9 +115,10 @@ export function Home() {
           <p className="app-ads-note">This statement is about the Sruti Android app, not website advertising.</p>
         </section>
 
+        <MusicDivider />
         <section className="spotify-section container section-pad" data-reveal>
           <div className="spotify-copy" data-reveal="left">
-            <span className="eyebrow">Bring your playlists</span>
+            <SectionEyebrow index={2} total={8}>Bring your playlists</SectionEyebrow>
             <h2>Your playlists.<br /><span>A new way to listen.</span></h2>
             <p>Bring supported Spotify playlist information into Sruti. Import track details, check for possible matches in supported music sources and build your listening experience.</p>
             <p className="source-note">Sruti does not transfer Spotify audio, and not every track can be matched. Sruti is not affiliated with or endorsed by Spotify.</p>
@@ -130,6 +131,7 @@ export function Home() {
             <li data-reveal><span>03</span><div><strong>Listen</strong><p>Play successfully matched tracks through their supported sources.</p></div></li>
           </ol>
         </section>
+        <MusicDivider />
         <div className="container marketing-cta" data-reveal>
           <ReleaseDownloadLink className="button button--primary button--large">
             Download Sruti — Free <Download size={17} />
@@ -139,7 +141,7 @@ export function Home() {
         <section className="discovery-section section-pad" data-reveal>
           <div className="container">
             <div className="gallery-heading">
-              <span className="eyebrow">Search and discover</span>
+              <SectionEyebrow index={3} total={8}>Search and discover</SectionEyebrow>
               <h2>Discover music that moves you.</h2>
               <p>Search your listening experience and explore possible matches through supported music sources. Release notes mention playlist matching against JioSaavn and Jamendo catalogs; source availability and terms apply, and no catalog is unlimited.</p>
             </div>
@@ -153,7 +155,7 @@ export function Home() {
 
         <section className="library-section container section-pad">
           <div className="library-copy" data-reveal="left">
-            <span className="eyebrow">Your personal collection</span>
+            <SectionEyebrow index={4} total={8}>Your personal collection</SectionEyebrow>
             <h2>Your music.<br /><span>All in one place.</span></h2>
             <p>Keep music from your device close, bring tracks together in personal playlists and revisit the songs you have liked.</p>
             <ul className="library-points">
@@ -172,7 +174,7 @@ export function Home() {
         <section className="offline-section container" data-reveal>
           <div className="offline-mark" aria-hidden="true"><Music2 size={25} /></div>
           <div className="offline-copy">
-            <span className="eyebrow">For the moments offline</span>
+            <SectionEyebrow index={5} total={8}>For the moments offline</SectionEyebrow>
             <h2>Your music, even offline.</h2>
             <p>Listen offline to compatible music stored on your device and tracks already downloaded in Sruti. Whether an online track can be downloaded depends on its source and permissions; not every track is available for offline use.</p>
             <Link to="/features" className="text-link">Explore Sruti features <ArrowRight size={16} /></Link>
@@ -183,24 +185,25 @@ export function Home() {
             caption="Downloaded music · Sruti app"
           />
         </section>
+        <MusicDivider />
 
         <section className="listening-section container section-pad" data-reveal>
           <div className="listening-copy">
-            <span className="eyebrow">The listening experience</span>
+            <SectionEyebrow index={6} total={8}>The listening experience</SectionEyebrow>
             <h2>Made for the way you listen.</h2>
             <p>Release notes describe artwork-adaptive color details across player controls and app surfaces, bringing your music’s visual character into the Sruti interface.</p>
-            <Link to="/changelog" className="text-link">See verified release notes <ArrowRight size={16} /></Link>
           </div>
           <div className="listening-proof" data-stagger>
             <article data-reveal><span className="eyebrow">01 / Artwork</span><strong>Colors inspired by album art</strong></article>
             <article data-reveal><span className="eyebrow">02 / Playback</span><strong>Your library, playlists and downloaded tracks</strong></article>
           </div>
         </section>
+        <MusicDivider />
 
         <section className="bento-section section-pad" data-reveal>
           <div className="container">
             <div className="gallery-heading">
-              <span className="eyebrow">Inside Sruti</span>
+              <SectionEyebrow index={7} total={8}>Inside Sruti</SectionEyebrow>
               <h2>Made for your music.</h2>
               <p>A closer look at creating playlists and keeping your collection organized.</p>
             </div>
@@ -215,7 +218,7 @@ export function Home() {
 
         <section className="trust-section container section-pad" data-reveal>
           <div className="trust-heading">
-            <span className="eyebrow">Verified release details</span>
+            <SectionEyebrow index={8} total={8}>Verified release details</SectionEyebrow>
             <h2>Download with confidence.</h2>
             <p>Release information comes from the official Sruti GitHub releases.</p>
           </div>
@@ -230,7 +233,6 @@ export function Home() {
           )}
           <div className="trust-links">
             <Link to="/download#installation" className="text-link">Installation instructions <ArrowRight size={16} /></Link>
-            <a href={releaseHistoryUrl} target="_blank" rel="noopener noreferrer" className="text-link">Official GitHub release history <ArrowUpRight size={15} /></a>
           </div>
         </section>
 
@@ -279,6 +281,8 @@ export function DownloadStartPage() {
   const startUrl = requestedUrl
     ? getOfficialReleaseDownloadUrl(requestedUrl)
     : downloadUrl;
+  const countdownCircumference = 2 * Math.PI * 20;
+  const countdownOffset = countdownCircumference * (1 - countdown / 8);
 
   useEffect(() => {
     if (!startUrl) return;
@@ -304,10 +308,24 @@ export function DownloadStartPage() {
         <h1 tabIndex={-1} data-download-start-heading>Your download is<br /><span>starting.</span></h1>
         {startUrl ? (
           <>
-            <p>
-              Starting automatically in <strong>{countdown}</strong> second{countdown === 1 ? '' : 's'}.
-            </p>
-            <a className="button button--primary button--large" href={startUrl}>
+            <div className="download-start__countdown">
+              <svg className="download-start__ring" viewBox="0 0 48 48" aria-hidden="true">
+                <circle className="download-start__ring-track" cx="24" cy="24" r="20" />
+                <circle
+                  className="download-start__ring-progress"
+                  cx="24"
+                  cy="24"
+                  r="20"
+                  transform="rotate(-90 24 24)"
+                  strokeDasharray={countdownCircumference}
+                  strokeDashoffset={countdownOffset}
+                />
+              </svg>
+              <p>
+                Starting automatically in <strong>{countdown}</strong> second{countdown === 1 ? '' : 's'}.
+              </p>
+            </div>
+            <a className="button button--primary button--large download-start__manual" href={startUrl}>
               Download now <Download size={17} />
             </a>
           </>
@@ -400,9 +418,6 @@ export function ChangelogPage() {
                   ].filter(([, values]) => values.length > 0).map(([label, values]) => (
                     <div className="changelog-group" key={label as string}><h3>{label as string}</h3><ul>{(values as string[]).map((value) => <li key={value}>{value}</li>)}</ul></div>
                   ))}
-                  <a className="changelog-release-link" href={getReleasePageUrl(entry.version)} target="_blank" rel="noopener noreferrer">
-                    Official GitHub release notes <ArrowUpRight size={14} />
-                  </a>
                 </div>
               </article>
             )) : (

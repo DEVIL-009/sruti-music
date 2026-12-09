@@ -149,14 +149,20 @@ export function animateScrollReveals(root: HTMLElement, isMobile: boolean, scope
     }
   }, { threshold: 0.12, rootMargin: '0px 0px -36px 0px' });
 
+  const viewportHeight = window.innerHeight;
   targets
     .filter((element) => !staggerChildren.has(element))
     .forEach((element) => {
+      if (element.getBoundingClientRect().top < viewportHeight) return;
       element.classList.add('motion-pending');
       observer.observe(element);
     });
 
-  staggerChildren.forEach((element) => element.classList.add('motion-pending'));
+  staggerChildren.forEach((element) => {
+    if (element.getBoundingClientRect().top >= viewportHeight) {
+      element.classList.add('motion-pending');
+    }
+  });
 
   return () => observer.disconnect();
 }

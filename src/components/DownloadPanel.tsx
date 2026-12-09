@@ -56,16 +56,6 @@ export function DownloadPanel() {
           ? 'Download only from this official site. Review Android’s installation prompts before proceeding.'
           : 'An official APK has not been published here yet. Please check back later.'}
       </p>
-      {hasPublishedRelease && currentRelease.releasePageUrl && (
-        <a
-          className="release-details-link"
-          href={currentRelease.releasePageUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          View official release notes <span aria-hidden="true">↗</span>
-        </a>
-      )}
     </section>
   );
 }
