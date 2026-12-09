@@ -632,9 +632,6 @@ export function PrivacyPage() {
       <main id="main-content">
         <PageIntro eyebrow="Legal" title={<>Privacy,<br /><span>with clarity.</span></>} description="A plain-language explanation of this website’s hosting logs, browser consent choice, optional advertising, and contact form." />
         <article className="container legal-content section-pad" data-reveal>
-          {!site.legalReviewed && (
-            <div className="legal-review"><Shield size={18} /><p><strong>Owner review required.</strong> This policy must be checked against the owner’s actual deployment and applicable legal requirements before being treated as final.</p></div>
-          )}
           <p className="legal-updated">Last updated: December 9, 2026</p>
           <p className="legal-updated">Last reviewed: December 9, 2026</p>
           <h2>Information handled by this website</h2>
