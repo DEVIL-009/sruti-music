@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { BlogArticleBody, BlogArticleTableOfContents } from './BlogContent';
@@ -72,11 +73,51 @@ function ArticleBreadcrumbs({ article }: { article: BlogArticle }) {
 function ArticleLayout({ article }: { article: BlogArticle }) {
   const updatedDate = article.updated;
   const relatedArticles = getRelatedBlogArticles(article);
+  const contentRef = useRef<HTMLElement>(null);
+  const [readingProgress, setReadingProgress] = useState(0);
+
+  useEffect(() => {
+    const content = contentRef.current;
+    if (!content) return;
+
+    let frame = 0;
+    const updateProgress = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const contentTop = content.getBoundingClientRect().top + window.scrollY;
+        const scrollableHeight = Math.max(1, content.offsetHeight - window.innerHeight);
+        const progress = Math.max(0, Math.min(100, Math.round(
+          ((window.scrollY - contentTop) / scrollableHeight) * 100,
+        )));
+        setReadingProgress((current) => current === progress ? current : progress);
+      });
+    };
+
+    updateProgress();
+    window.addEventListener('scroll', updateProgress, { passive: true });
+    window.addEventListener('resize', updateProgress);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', updateProgress);
+      window.removeEventListener('resize', updateProgress);
+    };
+  }, [article.slug]);
 
   return (
     <>
       <PageMeta page={getBlogArticleSeo(article)} />
-      <main id="main-content">
+      <div
+        className="blog-reading-progress"
+        role="progressbar"
+        aria-label="Article reading progress"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={readingProgress}
+        aria-valuetext={`${readingProgress}% read`}
+      >
+        <span style={{ width: `${readingProgress}%` }} />
+      </div>
+      <main id="main-content" className="blog-article-page">
         <header className="blog-article-header container">
           <ArticleBreadcrumbs article={article} />
           <span className="eyebrow">{article.category}</span>
@@ -94,7 +135,7 @@ function ArticleLayout({ article }: { article: BlogArticle }) {
           </p>
         </header>
         <ContentLayout>
-          <article className="blog-article-content">
+          <article className="blog-article-content" ref={contentRef}>
             <BlogArticleTableOfContents article={article} />
             <BlogArticleBody article={article} />
             {relatedArticles.length > 0 && (

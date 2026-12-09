@@ -18,7 +18,6 @@ import { AppShowcase } from './components/AppShowcase';
 import { AppScreenVisual } from './components/AppScreenVisual';
 import { HeroComposition } from './components/HeroComposition';
 import { BentoShowcase } from './components/BentoShowcase';
-import { SpotifyImportFlow } from './components/SpotifyImportFlow';
 import { AudioWaveform } from './components/AudioWaveform';
 import { FAQAccordion } from './components/FAQAccordion';
 import { DownloadPanel } from './components/DownloadPanel';
@@ -124,7 +123,6 @@ export function Home() {
             <p className="source-note">Sruti does not transfer Spotify audio, and not every track can be matched. Sruti is not affiliated with or endorsed by Spotify.</p>
             <Link to="/download" className="text-link">Get Sruti for Android <ArrowRight size={16} /></Link>
           </div>
-          <SpotifyImportFlow />
           <ol className="spotify-steps" data-reveal data-stagger>
             <li data-reveal><span>01</span><div><strong>Import</strong><p>Paste a supported Spotify playlist link.</p></div></li>
             <li data-reveal><span>02</span><div><strong>Match</strong><p>Sruti checks available sources and shows tracks that match or could not be resolved.</p></div></li>

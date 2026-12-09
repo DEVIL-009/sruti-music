@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { BlogArticle } from '../data/blog';
 
@@ -131,15 +132,54 @@ export function BlogArticleBody({ article }: { article: BlogArticle }) {
 
 export function BlogArticleTableOfContents({ article }: { article: BlogArticle }) {
   const { headings } = parseBlocks(article.body);
+  const navRef = useRef<HTMLElement>(null);
+  const [activeHeadingId, setActiveHeadingId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const nav = navRef.current;
+    const articleElement = nav?.closest<HTMLElement>('.blog-article-content');
+    const headingElements = articleElement
+      ? Array.from(articleElement.querySelectorAll<HTMLElement>('.blog-article__body h2[id], .blog-article__body h3[id]'))
+      : [];
+    if (!headingElements.length) return;
+
+    let frame = 0;
+    const updateActiveHeading = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const passedHeadings = headingElements.filter(
+          (heading) => heading.getBoundingClientRect().top <= window.innerHeight * 0.28,
+        );
+        const activeId = passedHeadings[passedHeadings.length - 1]?.id ?? headingElements[0].id;
+        setActiveHeadingId((current) => current === activeId ? current : activeId);
+      });
+    };
+
+    updateActiveHeading();
+    window.addEventListener('scroll', updateActiveHeading, { passive: true });
+    window.addEventListener('resize', updateActiveHeading);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', updateActiveHeading);
+      window.removeEventListener('resize', updateActiveHeading);
+    };
+  }, [article.slug, article.body]);
+
   if (article.wordCount < 1000 || headings.length < 3) return null;
 
   return (
-    <nav className="blog-toc" aria-label="Table of contents">
+    <nav className="blog-toc" aria-label="Table of contents" ref={navRef}>
       <h2>On this page</h2>
       <ol>
         {headings.map((heading) => (
           <li className={heading.level === 3 ? 'blog-toc__subheading' : undefined} key={heading.id}>
-            <a href={`#${heading.id}`}>{heading.title}</a>
+            <a
+              href={`#${heading.id}`}
+              className={activeHeadingId === heading.id ? 'is-active' : undefined}
+              aria-current={activeHeadingId === heading.id ? 'location' : undefined}
+            >
+              {heading.title}
+            </a>
           </li>
         ))}
       </ol>
