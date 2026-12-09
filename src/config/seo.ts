@@ -11,6 +11,13 @@ export type PageSeo = {
   jsonLd?: Record<string, unknown>[];
 };
 
+type PrerenderRoute = {
+  path: string;
+  output: string;
+  seo: PageSeo;
+  sitemap: boolean;
+};
+
 export const pageSeo = {
   home: {
     title: 'Your music. Your rules.',
@@ -158,4 +165,4 @@ export const prerenderRoutes = [
     seo: getBlogArticleSeo(article),
     sitemap: true,
   })),
-] as const;
+] as const satisfies readonly PrerenderRoute[];

@@ -88,10 +88,24 @@ try {
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&apos;');
+  const sitemapRoutes = prerenderRoutes.filter((route) => route.sitemap);
+  for (const route of sitemapRoutes) {
+    if (typeof route.path !== 'string' || !route.path.startsWith('/')
+      || route.path !== route.seo.path) {
+      throw new Error(
+        `[prerender] Invalid sitemap route path "${route.path}" (SEO path: "${route.seo.path}").`,
+      );
+    }
+  }
   const urls = siteBase
-    ? prerenderRoutes
-      .filter((route) => route.sitemap)
-      .map((route) => `  <url><loc>${xmlEscape(new URL(route.path, siteBase).toString())}</loc></url>`)
+    ? sitemapRoutes
+      .map((route) => {
+        const location = new URL(route.path, siteBase).toString();
+        if (!location.trim()) {
+          throw new Error(`[prerender] Empty sitemap location for route "${route.path}".`);
+        }
+        return `  <url><loc>${xmlEscape(location)}</loc></url>`;
+      })
       .join('\n')
     : '';
   const sitemap = [

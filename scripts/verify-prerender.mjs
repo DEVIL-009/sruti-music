@@ -217,12 +217,83 @@ try {
     .sort();
   const sitemap = await readFile(resolve(outputDirectory, 'sitemap.xml'), 'utf8');
   const robots = await readFile(resolve(outputDirectory, 'robots.txt'), 'utf8');
-  const actualSitemapUrls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)]
-    .map((match) => match[1])
-    .sort();
+  const sitemapUrlBlocks = [...sitemap.matchAll(/<url\b[^>]*>([\s\S]*?)<\/url>/gi)]
+    .map((match) => match[1]);
+  const actualSitemapUrls = [];
   const expectedSitemapDirective = `Sitemap: ${new URL('/sitemap.xml', site.url).toString()}`;
   const sitemapExcludedPaths = ['/download/start', '/404'];
   const metadataFailures = [];
+  const requiredMainSitemapPaths = [
+    '/',
+    '/features',
+    '/download',
+    '/changelog',
+    '/faq',
+    '/about',
+    '/contact',
+    '/privacy',
+    '/terms',
+  ];
+  const sitemapRoutePaths = new Set(
+    prerenderRoutes.filter((route) => route.sitemap).map((route) => route.path),
+  );
+  const configuredSiteUrl = new URL(site.url);
+  const requiredSitemapCount = 18;
+
+  for (const path of requiredMainSitemapPaths) {
+    if (!sitemapRoutePaths.has(path)) {
+      metadataFailures.push(`indexable route ${path} is missing from the prerender route list`);
+    }
+  }
+  if (blogArticles.length !== 8) {
+    metadataFailures.push(`expected 8 blog articles for the sitemap, found ${blogArticles.length}`);
+  }
+  if (expectedSitemapUrls.length !== requiredSitemapCount) {
+    metadataFailures.push(
+      `expected ${requiredSitemapCount} indexable routes, found ${expectedSitemapUrls.length}`,
+    );
+  }
+  if (sitemapUrlBlocks.length !== requiredSitemapCount) {
+    metadataFailures.push(
+      `expected ${requiredSitemapCount} <url> entries, found ${sitemapUrlBlocks.length}`,
+    );
+  }
+
+  for (const [index, block] of sitemapUrlBlocks.entries()) {
+    const locMatches = [...block.matchAll(/<loc\b[^>]*>([\s\S]*?)<\/loc>/gi)];
+    if (locMatches.length !== 1) {
+      metadataFailures.push(
+        `<url> entry ${index + 1} must contain exactly one <loc>, found ${locMatches.length}`,
+      );
+      continue;
+    }
+
+    const location = locMatches[0][1];
+    if (!location || location !== location.trim() || /\s/.test(location)) {
+      metadataFailures.push(`<loc> in <url> entry ${index + 1} is empty or contains whitespace`);
+      continue;
+    }
+
+    let parsedLocation;
+    try {
+      parsedLocation = new URL(location);
+    } catch {
+      metadataFailures.push(`<loc> in <url> entry ${index + 1} is not a valid absolute URL`);
+      continue;
+    }
+    if (parsedLocation.protocol !== 'https:' || parsedLocation.origin !== configuredSiteUrl.origin) {
+      metadataFailures.push(
+        `<loc> in <url> entry ${index + 1} must use https://${configuredSiteUrl.host}`,
+      );
+      continue;
+    }
+    actualSitemapUrls.push(location);
+  }
+
+  if (new Set(actualSitemapUrls).size !== actualSitemapUrls.length) {
+    metadataFailures.push('sitemap contains duplicate <loc> values');
+  }
+  actualSitemapUrls.sort();
 
   if (JSON.stringify(actualSitemapUrls) !== JSON.stringify(expectedSitemapUrls)) {
     metadataFailures.push('sitemap URLs do not match the public route list');
@@ -273,7 +344,9 @@ try {
     console.error(`FAIL sitemap/canonical/robots: ${metadataFailures.join('; ')}`);
     process.exitCode = 1;
   } else {
-    console.info('PASS sitemap, canonical URLs, robots directive; /download/start and 404 excluded from sitemap');
+    console.info(
+      `PASS sitemap (${sitemapUrlBlocks.length} valid URLs), canonical URLs, robots directive; /download/start and 404 excluded from sitemap`,
+    );
   }
 } finally {
   await vite.close();
