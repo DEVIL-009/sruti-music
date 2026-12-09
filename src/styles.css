@@ -3190,7 +3190,7 @@ img {
 
 .trust-section {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
   gap: 48px;
   border-top: 1px solid var(--border);
 }
@@ -3277,7 +3277,8 @@ img {
 
 .trust-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-self: start;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
 }
 
@@ -3313,14 +3314,23 @@ img {
 
 .trust-links {
   display: flex;
+  grid-column: 2;
   flex-wrap: wrap;
   gap: 14px 28px;
   margin-top: 20px;
 }
 
 @media (max-width: 900px) {
+  .trust-section {
+    grid-template-columns: 1fr;
+  }
+
   .trust-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .trust-links {
+    grid-column: auto;
   }
 
   .offline-section {
