@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import React from 'react';
@@ -7,6 +7,17 @@ import { createServer } from 'vite';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const outputDirectory = resolve(root, 'dist');
+
+async function findHtmlFiles(directory) {
+  const entries = await readdir(directory, { withFileTypes: true });
+  const nestedFiles = await Promise.all(entries.map((entry) => {
+    const path = resolve(directory, entry.name);
+    if (entry.isDirectory()) return findHtmlFiles(path);
+    return entry.isFile() && entry.name.endsWith('.html') ? [path] : [];
+  }));
+  return nestedFiles.flat();
+}
+
 const vite = await createServer({
   root,
   configFile: resolve(root, 'vite.config.ts'),
@@ -44,8 +55,10 @@ function extractHeading(html) {
 
 try {
   const [
-    { pageSeo, getPageTitle, prerenderRoutes },
+    { pageSeo, getPageTitle },
+    { prerenderRoutes },
     { default: App },
+    { preloadBlogPages },
     { MemoryRouter },
     { site },
     { ads },
@@ -53,7 +66,9 @@ try {
     { currentRelease, downloadUrl },
   ] = await Promise.all([
     vite.ssrLoadModule('/src/config/seo.ts'),
+    vite.ssrLoadModule('/src/config/prerenderRoutes.ts'),
     vite.ssrLoadModule('/src/App.tsx'),
+    vite.ssrLoadModule('/src/components/BlogRouteLoader.tsx'),
     vite.ssrLoadModule('/scripts/router-ssr.ts'),
     vite.ssrLoadModule('/src/config/site.ts'),
     vite.ssrLoadModule('/src/config/ads.ts'),
@@ -94,6 +109,7 @@ try {
   for (const entry of files) {
     const file = resolve(outputDirectory, entry.file);
     const html = await readFile(file, 'utf8');
+    if (/^\/blog(?:\/|$)/.test(entry.path)) await preloadBlogPages();
     const title = html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.trim();
     const description = html.match(/<meta\b(?=[^>]*\bname=["']description["'])(?=[^>]*\bcontent=["']([^"']+)["'])[^>]*>/i);
     const actualHeading = extractHeading(html);
@@ -296,6 +312,15 @@ try {
     }
   }
 
+  const prerenderedHtmlFiles = await findHtmlFiles(outputDirectory);
+  for (const file of prerenderedHtmlFiles) {
+    const html = await readFile(file, 'utf8');
+    if (/googletagmanager\.com|GTM-/i.test(html)) {
+      console.error(`FAIL ${file}: Google Tag Manager code found in prerendered HTML`);
+      process.exitCode = 1;
+    }
+  }
+
   const expectedSitemapUrls = prerenderRoutes
     .filter((route) => route.sitemap)
     .map((route) => new URL(route.path, site.url).toString())
@@ -323,7 +348,7 @@ try {
     prerenderRoutes.filter((route) => route.sitemap).map((route) => route.path),
   );
   const configuredSiteUrl = new URL(site.url);
-  const requiredSitemapCount = 18;
+  const requiredSitemapCount = requiredMainSitemapPaths.length + 1 + blogArticles.length;
   const adsTxtPath = resolve(outputDirectory, 'ads.txt');
   let adsTxtContent = null;
   try {
@@ -362,8 +387,8 @@ try {
       metadataFailures.push(`indexable route ${path} is missing from the prerender route list`);
     }
   }
-  if (blogArticles.length !== 8) {
-    metadataFailures.push(`expected 8 blog articles for the sitemap, found ${blogArticles.length}`);
+  if (blogArticles.length < 8) {
+    metadataFailures.push(`expected at least 8 blog articles for the sitemap, found ${blogArticles.length}`);
   }
   if (expectedSitemapUrls.length !== requiredSitemapCount) {
     metadataFailures.push(

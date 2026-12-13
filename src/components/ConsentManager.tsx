@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ads } from '../config/ads';
+import { analytics } from '../config/analytics';
 import {
   CONSENT_EVENT,
   CONSENT_KEY,
@@ -18,7 +19,8 @@ function setChoice(choice: ConsentChoice) {
 
 export function ConsentManager() {
   const cmpConfigured = Boolean(ads.cmpScriptUrl.trim());
-  const consentFlowEnabled = ads.enabled || ads.rewardedAds.enabled;
+  const consentFlowEnabled = ads.enabled || ads.rewardedAds.enabled
+    || (analytics.enabled && Boolean(analytics.gtmId.trim()));
   const [cmpUnavailable, setCmpUnavailable] = useState(false);
   const [choice, setChoiceState] = useState<ConsentChoice | null>(() =>
     typeof window === 'undefined' ? null : getLightweightConsent(),
@@ -83,7 +85,7 @@ export function ConsentManager() {
     <aside className="consent-banner" role="dialog" aria-label="Privacy and advertising choices" aria-modal="false">
       <div className="consent-banner__copy">
         <strong>Privacy choices</strong>
-        <p>The Google AdSense verification script loads for site verification. When approved display slots are configured, this choice controls whether the site requests ads and allows personalization where required.</p>
+        <p>Accepting permits consent-gated Google advertising services and Google Tag Manager or analytics tags. Rejecting keeps consent-gated ads and analytics off. You can change this choice later.</p>
       </div>
       <div className="consent-banner__actions">
         <button type="button" className="button button--secondary" onClick={() => updateChoice('rejected')}>

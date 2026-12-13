@@ -4,7 +4,7 @@ slug: import-spotify-playlist-into-sruti
 description: "Understand Spotify playlist importing in Sruti, source-dependent matching against JioSaavn and Jamendo, and the limits of unavailable tracks."
 category: Playlists
 published: 2026-12-09
-updated: 2026-12-09
+updated: 2026-12-13
 related: [how-offline-music-works-on-android, organize-large-local-music-library]
 ---
 
@@ -29,6 +29,8 @@ Keep these practical expectations:
 - JioSaavn and Jamendo are examples of supported sources mentioned in release notes, not a guarantee that every source returns a result.
 - Availability can change and source terms apply.
 - Unmatched tracks remain unresolved and may need a manual review.
+
+For practical troubleshooting, see [Why Some Spotify Tracks Don't Match in Sruti (and What to Do)](/blog/why-some-spotify-tracks-dont-match-in-sruti).
 
 Do not paste credentials or private account data into Sruti. A playlist link is all that should be needed for a supported public playlist workflow. If the app ever asks for account details that seem unrelated to a playlist link or normal local-library permissions, review the request before continuing.
 

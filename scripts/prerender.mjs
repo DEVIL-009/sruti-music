@@ -22,7 +22,9 @@ const vite = await createServer({
 try {
   const [
     { default: App },
-    { prerenderRoutes, pageSeo },
+    { pageSeo },
+    { prerenderRoutes },
+    { preloadBlogPages },
     { renderPageHead },
     { site },
     { ads },
@@ -30,6 +32,8 @@ try {
   ] = await Promise.all([
       vite.ssrLoadModule('/src/App.tsx'),
       vite.ssrLoadModule('/src/config/seo.ts'),
+      vite.ssrLoadModule('/src/config/prerenderRoutes.ts'),
+      vite.ssrLoadModule('/src/components/BlogRouteLoader.tsx'),
       vite.ssrLoadModule('/src/components/PageMeta.tsx'),
       vite.ssrLoadModule('/src/config/site.ts'),
       vite.ssrLoadModule('/src/config/ads.ts'),
@@ -41,7 +45,8 @@ try {
     throw new Error('Production template is missing the empty root element.');
   }
 
-  function renderRoute(path, metadata) {
+  async function renderRoute(path, metadata) {
+    if (/^\/blog(?:\/|$)/.test(path)) await preloadBlogPages();
     const app = React.createElement(
       StaticRouter,
       { location: path },
@@ -65,12 +70,12 @@ try {
   for (const route of prerenderRoutes) {
     const file = resolve(outputDirectory, route.output);
     await mkdir(dirname(file), { recursive: true });
-    await writeFile(file, renderRoute(route.path, route.seo));
+    await writeFile(file, await renderRoute(route.path, route.seo));
     console.info(`[prerender] ${route.path} -> dist/${route.output}`);
   }
 
   const notFoundFile = resolve(outputDirectory, '404.html');
-  await writeFile(notFoundFile, renderRoute('/__prerender_not_found__', pageSeo.notFound));
+  await writeFile(notFoundFile, await renderRoute('/__prerender_not_found__', pageSeo.notFound));
   console.info('[prerender] 404 page -> dist/404.html');
 
   let siteBase = null;

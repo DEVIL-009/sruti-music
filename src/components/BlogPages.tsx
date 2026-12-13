@@ -180,30 +180,3 @@ export function BlogArticlePage({ slug }: { slug: string }) {
   return <ArticleLayout article={article} />;
 }
 
-export function FromTheBlog() {
-  const latestArticles = blogArticles.slice(0, 3);
-  return (
-    <section className="from-blog-section container section-pad" aria-labelledby="from-blog-title">
-      <div className="from-blog-heading">
-        <div>
-          <span className="eyebrow">Practical notes</span>
-          <h2 id="from-blog-title">From the blog</h2>
-        </div>
-        <Link to="/blog" className="text-link">All guides <ArrowRight size={16} /></Link>
-      </div>
-      {latestArticles.length > 0 ? (
-        <div className="from-blog-grid">
-          {latestArticles.map((article) => (
-            <article key={article.slug}>
-              <span className="eyebrow">{article.category}</span>
-              <h3><Link to={`/blog/${article.slug}`}>{article.title}</Link></h3>
-              <p>{article.description}</p>
-            </article>
-          ))}
-        </div>
-      ) : (
-        <p className="from-blog-empty">No guides have been published yet. Visit the blog later for practical listening tips.</p>
-      )}
-    </section>
-  );
-}

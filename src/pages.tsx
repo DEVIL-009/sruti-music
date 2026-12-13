@@ -27,7 +27,6 @@ import { SectionHeading } from './components/SectionHeading';
 import { SectionEyebrow } from './components/SectionEyebrow';
 import { MusicDivider } from './components/MusicDivider';
 import { ContentLayout } from './components/ContentLayout';
-import { FromTheBlog } from './components/BlogPages';
 import { ReleaseDownloadLink } from './components/ReleaseDownloadLink';
 import { site } from './config/site';
 import { emailJs, isEmailJsConfigured } from './config/emailjs';
@@ -235,7 +234,18 @@ export function Home() {
         </section>
 
         <CtaBand />
-        <FromTheBlog />
+        <section className="from-blog-section container section-pad" aria-labelledby="from-blog-title">
+          <div className="from-blog-heading">
+            <div>
+              <span className="eyebrow">Practical notes</span>
+              <h2 id="from-blog-title">From the blog</h2>
+            </div>
+            <Link to="/blog" className="text-link">All guides <ArrowRight size={16} /></Link>
+          </div>
+          <p className="from-blog-empty">
+            Helpful, practical notes on listening, organizing music and using Sruti.
+          </p>
+        </section>
       </main>
     </>
   );
@@ -595,6 +605,9 @@ export function ContactPage() {
             {isEmailJsConfigured && (
               <p className="contact-hours">When you submit the form, your name, email, category, subject and message are sent to EmailJS using the configured service and template. The template’s delivery destination is managed in EmailJS.</p>
             )}
+            <p className="contact-hours">
+              Google is a third-party provider. After you accept, Google Tag Manager loads and tags configured in it, such as Google Analytics, may run and set cookies or similar identifiers. Change your choice using “Privacy choices”; see <a href="https://policies.google.com/privacy" rel="noreferrer">Google’s Privacy Policy</a>.
+            </p>
             <Link to="/privacy" className="text-link">Read the privacy policy <ArrowRight size={16} /></Link>
           </aside>
           <form className="contact-form" data-reveal onSubmit={handleSubmit}>
@@ -636,16 +649,18 @@ export function PrivacyPage() {
     <>
       <PageMeta page={pageSeo.privacy} />
       <main id="main-content">
-        <PageIntro eyebrow="Legal" title={<>Privacy,<br /><span>with clarity.</span></>} description="A plain-language explanation of this website’s hosting logs, browser consent choice, optional advertising, and contact form." />
+        <PageIntro eyebrow="Legal" title={<>Privacy,<br /><span>with clarity.</span></>} description="A plain-language explanation of this website’s hosting logs, browser consent choice, analytics tags, optional advertising, and contact form." />
         <article className="container legal-content section-pad" data-reveal>
-          <p className="legal-updated">Last updated: December 9, 2026</p>
+          <p className="legal-updated">Last updated: December 13, 2026</p>
           <p className="legal-updated">Last reviewed: December 9, 2026</p>
           <h2>Information handled by this website</h2>
-          <p>The website is hosted on Render. When a page is requested, Render may process technical information in its hosting logs, including your IP address, browser or device details, request time and requested page or resource. The website does not operate its own analytics service.</p>
+          <p>The website is hosted on Render. When a page is requested, Render may process technical information in its hosting logs, including your IP address, browser or device details, request time and requested page or resource. Google Tag Manager and any tags configured inside it are controlled separately by the consent choice described below.</p>
           <h2>Contact form</h2>
           <p>When you submit the contact form, your name, email address, category, subject and message are sent from your browser to EmailJS using the configured service and template for delivery. The template’s delivery destination is managed in the EmailJS account; this website’s code does not specify the recipient address. The website does not store submitted messages. EmailJS processes the submitted information under its <a href="https://www.emailjs.com/legal/privacy-policy/" rel="noreferrer">privacy policy</a>.</p>
           <h2>Privacy choices and browser storage</h2>
           <p>When the site’s lightweight consent banner is used, your accept or reject choice is stored in this browser’s local storage under a site-specific key. If a certified consent management platform is configured instead, it manages the choice through its consent interface. Use the “Privacy choices” control in the footer to revisit your choice.</p>
+          <h2>Google Tag Manager and analytics tags</h2>
+          <p>Google Tag Manager is loaded only after you accept the consent choice. The tags the site owner configures inside that container—for example, Google Analytics—may then run and may set cookies or similar identifiers. The specific tags can change, so this policy does not claim that a particular analytics product is currently used. Google acts as a third-party provider; see <a href="https://policies.google.com/privacy" rel="noreferrer">Google’s Privacy Policy</a>. You can change or withdraw your choice using “Privacy choices” in the footer. Tags will not be loaded on a later page visit unless consent is granted again.</p>
           <h2>Advertising and third-party technologies</h2>
           <p>The Google AdSense verification script is included in the page head and may load before you make a privacy choice so Google can verify this site. No display ad-unit IDs are currently configured, so this site does not currently request display ads. If approved display slots are configured, ads may be served through Google AdSense; the optional rewarded download flow may use Google Ad Manager when its inventory is configured. Google and other advertising vendors may use cookies or similar technologies to serve or measure ads, including ads based on prior visits to this or other sites. Where required, ad requests and personalization depend on the applicable consent choice. The optional rewarded ad flow is not required to download the app; choosing not to watch it continues to the standard download flow.</p>
           <p>Learn more in <a href="https://policies.google.com/technologies/partner-sites" rel="noreferrer">How Google uses information from sites or apps that use its services</a>. You can review or change Google ad personalization in <a href="https://adssettings.google.com/" rel="noreferrer">Google Ads Settings</a>. Additional opt-out information is available from <a href="https://www.aboutads.info/choices/" rel="noreferrer">aboutads.info</a> and <a href="https://www.youronlinechoices.eu/" rel="noreferrer">youronlinechoices.eu</a>. These third-party controls are subject to their own terms and availability.
