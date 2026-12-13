@@ -71,8 +71,8 @@ export function Home() {
             <span className="hero-light hero-light--two" />
           </div>
           <div className="hero-copy" data-reveal>
-            <span className="eyebrow"><span className="eyebrow-dot" /> Free Android music player</span>
-            <h1 aria-label="Your music. Your rules.">
+            <span className="eyebrow"><span className="eyebrow-dot" /> Sruti · Free Android music player</span>
+            <h1 aria-label="Sruti: Your music. Your rules.">
               <span className="hero-line-mask" aria-hidden="true"><span className="hero-line">Your music.</span></span>
               <span className="hero-line-mask" aria-hidden="true"><span className="hero-line hero-line--accent">Your rules.</span></span>
             </h1>

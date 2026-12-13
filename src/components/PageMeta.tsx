@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { site } from '../config/site';
-import type { PageSeo } from '../config/seo';
+import { getPageJsonLd, getPageTitle, type PageSeo } from '../config/seo';
 
 function escapeAttribute(value: string): string {
   return value
@@ -32,7 +32,7 @@ export function getCanonicalUrl(path: string, enabled = true): string | null {
 }
 
 export function renderPageHead(page: PageSeo): string {
-  const title = `${page.title} — ${site.name}`;
+  const title = getPageTitle(page);
   const canonical = getCanonicalUrl(page.path, page.canonical !== false);
   const tags = [
     `<title>${escapeAttribute(title)}</title>`,
@@ -51,7 +51,7 @@ export function renderPageHead(page: PageSeo): string {
     tags.push(`<meta name="twitter:url" content="${escapeAttribute(canonical)}" />`);
   }
   if (page.noindex) tags.push('<meta name="robots" content="noindex,follow" />');
-  for (const jsonLd of page.jsonLd ?? []) {
+  for (const jsonLd of getPageJsonLd(page)) {
     const serialized = serializeJsonLd(jsonLd);
     tags.push(`<script type="application/ld+json" data-page-jsonld>${serialized}</script>`);
   }
@@ -61,7 +61,7 @@ export function renderPageHead(page: PageSeo): string {
 
 export function PageMeta({ page }: { page: PageSeo }) {
   useEffect(() => {
-    const title = `${page.title} — ${site.name}`;
+    const title = getPageTitle(page);
     document.title = title;
 
     function setMeta(selector: string, key: 'name' | 'property', value: string, content: string) {
@@ -90,7 +90,7 @@ export function PageMeta({ page }: { page: PageSeo }) {
     else removeMeta('meta[name="robots"]');
 
     document.querySelectorAll('script[data-page-jsonld]').forEach((script) => script.remove());
-    for (const jsonLd of page.jsonLd ?? []) {
+    for (const jsonLd of getPageJsonLd(page)) {
       const script = document.createElement('script');
       script.type = 'application/ld+json';
       script.dataset.pageJsonld = 'true';

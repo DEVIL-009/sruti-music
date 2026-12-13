@@ -44,13 +44,13 @@ function extractHeading(html) {
 
 try {
   const [
-    { pageSeo, prerenderRoutes },
+    { pageSeo, getPageTitle, prerenderRoutes },
     { default: App },
     { MemoryRouter },
     { site },
     { ads },
     { blogArticles },
-    { downloadUrl },
+    { currentRelease, downloadUrl },
   ] = await Promise.all([
     vite.ssrLoadModule('/src/config/seo.ts'),
     vite.ssrLoadModule('/src/App.tsx'),
@@ -120,6 +120,10 @@ try {
       failures.push(`heading missing or incorrect (expected "${expectedHeading}", got "${actualHeading}")`);
     }
     if (!title) failures.push('title tag missing');
+    if (title && entry.path !== '/'
+      && !normalizeText(title).endsWith(`— ${site.name}`)) {
+      failures.push(`title must end with "— ${site.name}"`);
+    }
     if (!description?.[1]) failures.push('meta description missing');
     const canonicalCount = [...html.matchAll(/<link\b[^>]*\brel=["']canonical["'][^>]*>/gi)].length;
     if (canonicalCount !== (entry.route === '404' ? 0 : 1)) {
@@ -132,6 +136,9 @@ try {
       failures.push('duplicate meta description');
     }
     if (title) observedTitles.add(normalizeText(title));
+    if (entry.route === '/' && title && normalizeText(title).length > 65) {
+      console.warn(`WARN /: home title is ${normalizeText(title).length} characters (recommended maximum: 65).`);
+    }
     if (description?.[1]) observedDescriptions.add(normalizeText(description[1]));
     const imageTags = [...html.matchAll(/<img\b[^>]*>/gi)].map((match) => match[0]);
     for (const image of imageTags) {
@@ -186,6 +193,59 @@ try {
       failures.push('AdSense script found while verification is disabled or misconfigured');
     }
     if (gptScripts.length) failures.push('GPT script tag found');
+    const jsonLdScripts = [...html.matchAll(/<script\b(?=[^>]*\btype=["']application\/ld\+json["'])[^>]*>([\s\S]*?)<\/script>/gi)];
+    const jsonLdTypes = [];
+    const jsonLdValues = [];
+    for (const [index, match] of jsonLdScripts.entries()) {
+      try {
+        const parsed = JSON.parse(match[1]);
+        jsonLdValues.push(parsed);
+        jsonLdTypes.push(parsed['@type']);
+        const containsAggregateRating = (value) => {
+          if (!value || typeof value !== 'object') return false;
+          if (Object.hasOwn(value, 'aggregateRating')) return true;
+          return Object.values(value).some(containsAggregateRating);
+        };
+        if (containsAggregateRating(parsed)) {
+          failures.push('JSON-LD must not contain aggregateRating');
+        }
+      } catch {
+        failures.push(`JSON-LD script ${index + 1} contains invalid JSON`);
+      }
+    }
+    if (new Set(jsonLdTypes).size !== jsonLdTypes.length) {
+      failures.push('duplicate JSON-LD script type found on page');
+    }
+    if (entry.route === '/' || entry.route === '/download') {
+      if (!jsonLdTypes.includes('WebSite') || !jsonLdTypes.includes('SoftwareApplication')) {
+        failures.push('home/download JSON-LD is missing WebSite or SoftwareApplication');
+      }
+      const software = jsonLdValues.find((schema) => schema['@type'] === 'SoftwareApplication');
+      if (software && (
+        software.name !== site.name
+        || software.applicationCategory !== 'MusicApplication'
+        || software.operatingSystem !== 'Android 8.0 and up'
+        || software.softwareVersion !== currentRelease.version
+        || software.downloadUrl !== downloadUrl
+        || software.image !== new URL('/assets/sruti-logo.png', site.url).toString()
+        || software.offers?.price !== '0'
+        || software.offers?.priceCurrency !== 'USD'
+      )) {
+        failures.push('SoftwareApplication JSON-LD does not match configured release/site values');
+      }
+    }
+    if (jsonLdTypes.includes('WebSite')) {
+      const website = jsonLdValues.find((schema) => schema['@type'] === 'WebSite');
+      if (website?.name !== site.name || website?.url !== site.url) {
+        failures.push('WebSite JSON-LD does not match configured name and URL');
+      }
+    }
+    if (!site.ownerName.trim() && jsonLdTypes.includes('Organization')) {
+      failures.push('Organization JSON-LD must be omitted when ownerName is empty');
+    }
+    if (site.ownerName.trim() && !jsonLdTypes.includes('Organization')) {
+      failures.push('Organization JSON-LD is missing while ownerName is configured');
+    }
     if ((entry.route === '/contact' || entry.route === '/privacy')
       && /email draft|message draft/i.test(html)) {
       failures.push('outdated email-draft notice found');
@@ -366,7 +426,7 @@ try {
     const html = await readFile(resolve(outputDirectory, route.output), 'utf8');
     const canonical = html.match(/<link\b(?=[^>]*\brel=["']canonical["'])(?=[^>]*\bhref=["']([^"']+)["'])[^>]*>/i)?.[1];
     const expectedCanonical = new URL(route.path, site.url).toString();
-    const expectedTitle = normalizeText(`${route.seo.title} — ${site.name}`);
+    const expectedTitle = normalizeText(getPageTitle(route.seo));
     const expectedDescription = normalizeText(route.seo.description);
     const metaContent = (pattern) => {
       const content = html.match(pattern)?.[1];

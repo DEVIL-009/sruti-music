@@ -1,5 +1,6 @@
 import { site } from './site';
 import { blogArticles, type BlogArticle } from '../data/blog';
+import { currentRelease, downloadUrl } from './release';
 
 export type PageSeo = {
   title: string;
@@ -20,7 +21,7 @@ type PrerenderRoute = {
 
 export const pageSeo = {
   home: {
-    title: 'Your music. Your rules.',
+    title: 'Sruti: Free Android Music Player | Your Music. Your Rules.',
     description: site.defaultDescription,
     path: '/',
     headingText: 'Your music. Your rules.',
@@ -50,7 +51,7 @@ export const pageSeo = {
     headingText: 'A little help for the way you listen.',
   },
   about: {
-    title: 'About Sruti',
+    title: 'About',
     description: 'Learn about Sruti, an Android music player for your personal listening experience.',
     path: '/about',
     headingText: 'Your music. Your way.',
@@ -74,7 +75,7 @@ export const pageSeo = {
     headingText: 'Straightforward terms.',
   },
   blog: {
-    title: 'Sruti guides and articles',
+    title: 'Guides and articles',
     description: 'Practical guides for Android music playback, Sruti, playlists and personal music libraries.',
     path: '/blog',
     headingText: 'Guides for your music and Android.',
@@ -95,6 +96,75 @@ export const pageSeo = {
     canonical: false,
   },
 } satisfies Record<string, PageSeo>;
+
+function getSiteBaseUrl(): URL | null {
+  try {
+    const url = new URL(site.url);
+    return url.protocol === 'https:' || url.protocol === 'http:' ? url : null;
+  } catch {
+    return null;
+  }
+}
+
+export function getPageJsonLd(page: PageSeo): Record<string, unknown>[] {
+  const schemas: Record<string, unknown>[] = [];
+  const baseUrl = getSiteBaseUrl();
+
+  if (site.name.trim() && baseUrl) {
+    schemas.push({
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: site.name,
+      url: site.url.trim(),
+    });
+  }
+
+  if (site.ownerName.trim()) {
+    const sameAs = site.socialLinks
+      .map(({ url }) => {
+        try {
+          const parsed = new URL(url);
+          return parsed.protocol === 'https:' ? parsed.toString() : null;
+        } catch {
+          return null;
+        }
+      })
+      .filter((url): url is string => url !== null);
+    schemas.push({
+      '@context': 'https://schema.org',
+      '@type': 'Organization',
+      name: site.ownerName.trim(),
+      ...(baseUrl ? { url: baseUrl.toString() } : {}),
+      ...(sameAs.length ? { sameAs } : {}),
+    });
+  }
+
+  if ((page.path === '/' || page.path === '/download')
+    && site.name.trim() && baseUrl && currentRelease.version.trim() && downloadUrl) {
+    schemas.push({
+      '@context': 'https://schema.org',
+      '@type': 'SoftwareApplication',
+      name: site.name,
+      applicationCategory: 'MusicApplication',
+      operatingSystem: 'Android 8.0 and up',
+      offers: {
+        price: '0',
+        priceCurrency: 'USD',
+      },
+      softwareVersion: currentRelease.version,
+      downloadUrl,
+      image: new URL('/assets/sruti-logo.png', baseUrl).toString(),
+    });
+  }
+
+  return [...schemas, ...(page.jsonLd ?? [])];
+}
+
+export function getPageTitle(page: PageSeo): string {
+  const suffix = `— ${site.name}`;
+  if (page.path === '/') return page.title;
+  return page.title.endsWith(suffix) ? page.title : `${page.title} ${suffix}`;
+}
 
 export function getBlogArticleSeo(article: BlogArticle): PageSeo {
   const path = `/blog/${article.slug}`;
